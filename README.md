@@ -4,7 +4,7 @@ Smart home services & maintenance platform for Egypt. Graduation Project, ESLSCA
 
 | Folder | What | Status |
 | --- | --- | --- |
-| `/` (root) | Clickable prototype of the customer, technician and admin apps | UI done; the technician list comes from the backend, the rest is simulated |
+| `/` (root) | Clickable prototype of the customer and technician apps (admin approval is a simulated button) | The technician list comes from the backend; the rest is simulated |
 | `backend/` | Node.js + Express REST API on MongoDB | Matching + reliability score working |
 | `classifier/` | Python AI request classifier (D12) | Trained & evaluated |
 
