@@ -15,6 +15,7 @@ cd backend
 npm install
 npm test        # 18 tests: scores, matching, auth, requests, bookings, quotation rule
 npm start       # open http://localhost:4000
+./demo.sh       # in a second terminal: the whole flow, sign-in to completed job
 ```
 
 Without `MONGO_URI` set, `npm start` runs an in-memory MongoDB filled with 6 demo technicians.
