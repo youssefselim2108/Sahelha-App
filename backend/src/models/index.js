@@ -1,12 +1,25 @@
-const { Schema, model } = require('mongoose');
+const { Schema, model, Types } = require('mongoose');
 const { CATEGORIES } = require('../config');
 
-// One collection for this milestone: the technicians that matching ranks.
+const ROLES = ['customer', 'technician', 'admin']; // FR-AUTH: one role per account
+// FR-TRK: the six job statuses, plus the two ways a booking ends early
+const STATUSES = ['Confirmed', 'Assigned', 'OnTheWay', 'Arrived', 'ServiceStarted', 'Completed', 'Declined', 'Cancelled'];
+const point = { lat: { type: Number, required: true }, lng: { type: Number, required: true } };
+
+const User = model('User', new Schema({
+  name: { type: String, required: true, trim: true, maxlength: 60 },
+  phone: { type: String, required: true, unique: true, match: /^01[0125]\d{8}$/ }, // Egyptian mobile
+  passwordHash: { type: String, required: true },
+  role: { type: String, enum: ROLES, required: true },
+}, { timestamps: true }));
+
+// The technicians that matching ranks. `user` links the profile to its login (USER 1–0..1 TECHNICIAN).
 const Technician = model('Technician', new Schema({
+  user: { type: Types.ObjectId, ref: 'User', unique: true, sparse: true },
   name: { type: String, required: true, trim: true },
   trades: { type: [{ type: String, enum: CATEGORIES }], validate: (v) => v.length > 0 },
   years: { type: Number, min: 0, default: 0 },
-  base: { lat: { type: Number, required: true }, lng: { type: Number, required: true } }, // service area centre
+  base: point, // service area centre
   radiusKm: { type: Number, min: 1, max: 30, default: 10 }, // FR-LOC-03
   diagnosticFee: { type: Number, min: 0, default: 150 }, // EGP
   verified: { type: Boolean, default: false }, // FR-VER-05: only verified technicians are matched
@@ -23,4 +36,35 @@ const Technician = model('Technician', new Schema({
   },
 }, { timestamps: true }));
 
-module.exports = { Technician };
+// FR-REQ: what the customer needs, where and when
+const Request = model('Request', new Schema({
+  customer: { type: Types.ObjectId, ref: 'User', required: true },
+  category: { type: String, enum: CATEGORIES, required: true },
+  description: { type: String, required: true, trim: true, maxlength: 1000 },
+  location: point,
+  slot: { type: Date, required: true },
+  ai: { category: String, confidence: Number }, // FR-AI: what the classifier suggested, kept for evaluation
+}, { timestamps: true }));
+
+// FR-BOK / FR-QUO: one booking per technician asked; a decline frees the request for another
+const Booking = model('Booking', new Schema({
+  request: { type: Types.ObjectId, ref: 'Request', required: true },
+  customer: { type: Types.ObjectId, ref: 'User', required: true },
+  technician: { type: Types.ObjectId, ref: 'Technician', required: true },
+  status: { type: String, enum: STATUSES, default: 'Confirmed' },
+  quote: {
+    items: [{ label: { type: String, required: true }, amount: { type: Number, min: 0, required: true } }],
+    total: Number, // computed by the server, never sent by the client
+    approved: { type: Boolean, default: false },
+  },
+}, { timestamps: true }));
+
+// Append-only audit trail of status changes (BOOKING 1–1..* STATUS_EVENT)
+const StatusEvent = model('StatusEvent', new Schema({
+  booking: { type: Types.ObjectId, ref: 'Booking', required: true, index: true },
+  from: String,
+  to: { type: String, enum: STATUSES, required: true },
+  by: { type: Types.ObjectId, ref: 'User', required: true },
+}, { timestamps: { createdAt: 'at', updatedAt: false } }));
+
+module.exports = { User, Technician, Request, Booking, StatusEvent, ROLES, STATUSES };
