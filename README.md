@@ -13,7 +13,7 @@ Smart home services & maintenance platform for Egypt. Graduation Project, ESLSCA
 ```bash
 cd backend
 npm install
-npm test        # 9 tests: reliability score, match score, matching API
+npm test        # 18 tests: scores, matching, auth, requests, bookings, quotation rule
 npm start       # open http://localhost:4000
 ```
 
@@ -21,22 +21,28 @@ Without `MONGO_URI` set, `npm start` runs an in-memory MongoDB filled with 6 dem
 In the prototype, sign in (the demo number and code `4829` are filled in), describe a problem and
 tap **Find technicians**: the ranked list and the reliability scores come from the backend.
 
-## Backend: what works now (D07)
+## Backend: what works now (40% milestone)
 
-`GET /api/matches?category=ac&lat=29.96&lng=31.25&sort=best|nearest|cheapest|rating`
+Done: D04 authentication, D05 booking, D07 matching, D12 AI classification, plus the verification step of D03
+and the quotation rule of D09 that booking depends on. `npm test` runs 18 tests.
 
-| Rule | SRS |
-| --- | --- |
-| Only verified, online technicians in the right trade whose service area covers the location | FR-MAT-01, FR-VER-05 |
-| Ranked by a weighted match score: reliability 30%, rating 20%, distance 20%, price 15%, experience 15% | FR-MAT-02/03 |
-| Reliability score from five inputs: on-time 30%, few cancellations 20%, rating 20%, completed jobs 15%, repeat customers 15% | FR-REL-01/02 |
-| Fewer than 5 completed jobs → shown as "New" | FR-REL-06 |
-| Sort by nearest, cheapest or rating; at most 10 results; a message when nobody is found | FR-MAT-05/06/07 |
+| Endpoint | Who | What | SRS |
+| --- | --- | --- | --- |
+| `POST /api/auth/register`, `/login`, `GET /me` | anyone | Phone + password, bcrypt hash, JWT, one role per account | FR-AUTH |
+| `POST /api/requests/classify` | customer | Asks the Python classifier; after 3 s or on error returns `null` so the customer picks by hand | FR-AI-01/03 |
+| `POST /api/requests`, `GET /mine` | customer | Category, description, location, future time slot | FR-REQ |
+| `GET /api/matches` | anyone | Verified, online, right trade, in range; ranked by match score | FR-MAT, FR-REL |
+| `POST /api/bookings` | customer | Book a matched technician; no second active booking, no double booking in the same hour | FR-BOK |
+| `PATCH /api/bookings/:id/status` | customer / technician | Confirmed → Assigned → OnTheWay → Arrived → ServiceStarted → Completed; each move logged as a StatusEvent | FR-TRK, BR-01, BR-05 |
+| `POST /api/bookings/:id/quote`, `/quote/approve` | technician / customer | Itemised quote, total computed by the server; work cannot start before approval | FR-QUO, BR-02 |
+| `GET /api/admin/technicians`, `PATCH .../verify` | admin | Verification queue; unverified technicians are never matched | FR-VER |
 
-Database: one `Technician` collection (trades, experience, service area, fee, verified, job statistics).
+Demo accounts (password `sahelha123`): customer `01001234567`, admin `01000000000`, technicians `01110000000`–`01110000005`.
 
-Not built yet (next milestones): accounts and sign-in, saving requests, bookings and job status,
-quotations, admin, notifications, reviews, history, chat and complaints.
+Database: `User`, `Technician`, `Request`, `Booking` (with embedded quotation), `StatusEvent` (append-only).
+
+Not built yet: reviews, history, notifications, chat, complaints, admin dashboard UI. The prototype UI still
+simulates sign-in and booking; only "Find technicians" calls the backend.
 
 ## Classifier
 
@@ -44,7 +50,7 @@ quotations, admin, notifications, reviews, history, chat and complaints.
 cd classifier
 pip install scikit-learn pandas joblib matplotlib
 python train.py   # compares 4 models, writes results/metrics.json + confusion_matrix.png, saves model.joblib
-python serve.py   # http://127.0.0.1:5001/classify
+python serve.py   # http://127.0.0.1:5001/classify (retrain first if your scikit-learn version differs)
 ```
 
 Data: 120 team-written requests for the six SRS categories (20 per category, half Egyptian Arabic,

@@ -1,5 +1,6 @@
 // Demo technicians (mock data, SRS C3 / A12). Same people as the clickable prototype.
-const { Technician } = require('./models');
+const bcrypt = require('bcryptjs');
+const { Technician, User } = require('./models');
 
 const MAADI = { lat: 29.9602, lng: 31.2569 };
 
@@ -27,8 +28,18 @@ function toStats(t) {
   };
 }
 
+// Demo logins (mock data). Every demo account uses the password below.
+const DEMO_PASSWORD = 'sahelha123';
+const PEOPLE = [
+  { name: 'Nour Hassan', phone: '01001234567', role: 'customer' },
+  { name: 'Platform Admin', phone: '01000000000', role: 'admin' },
+];
+
 async function seed() {
-  await Technician.insertMany(TECHS.map((t) => ({
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const techUsers = await User.insertMany(TECHS.map((t, i) => ({ name: t.name, phone: `0111000000${i}`, role: 'technician', passwordHash })));
+  await User.insertMany(PEOPLE.map((p) => ({ ...p, passwordHash })));
+  await Technician.insertMany(TECHS.map((t, i) => ({ user: techUsers[i]._id,
     name: t.name, trades: t.trades, years: t.years, diagnosticFee: t.fee, radiusKm: 15, verified: true,
     base: { lat: MAADI.lat + t.off[0], lng: MAADI.lng + t.off[1] }, stats: toStats(t),
   })));
@@ -37,3 +48,5 @@ async function seed() {
 
 module.exports = seed;
 module.exports.MAADI = MAADI;
+module.exports.DEMO_PASSWORD = DEMO_PASSWORD;
+module.exports.PEOPLE = PEOPLE;

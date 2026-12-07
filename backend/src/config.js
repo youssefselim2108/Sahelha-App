@@ -6,5 +6,9 @@ module.exports = {
   MAX_CANDIDATES: 10, // FR-MAT-06
   MIN_JOBS_FOR_SCORE: 5, // FR-REL-06: fewer jobs → shown as "New"
   RELIABILITY_WEIGHTS: { onTime: 0.3, fewCancellations: 0.2, rating: 0.2, completedJobs: 0.15, repeatCustomers: 0.15 }, // FR-REL-02
+  JWT_SECRET: process.env.JWT_SECRET || require('crypto').randomBytes(32).toString('hex'), // unset → tokens die on restart (demo)
+  TOKEN_TTL: '7d',
+  CLASSIFIER_URL: process.env.CLASSIFIER_URL || 'http://127.0.0.1:5001/classify',
+  AI_TIMEOUT_MS: 3000, // FR-AI-03: after 3 s the customer picks the category by hand
   MATCH_WEIGHTS: { reliability: 0.3, rating: 0.2, distance: 0.2, price: 0.15, experience: 0.15 }, // FR-MAT-03
 };
