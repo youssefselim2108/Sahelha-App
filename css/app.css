@@ -410,3 +410,21 @@
 .balance small { color: var(--muted); }
 .balance b { font: 700 34px var(--display); letter-spacing: -0.02em; }
 .balance span { color: var(--muted); font-size: 14px; }
+
+/* live-API additions: real photos, bell, lists as buttons, admin cards */
+.photo img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.nophoto { display: grid; place-items: center; min-height: 110px; border-radius: 12px; background: var(--bg-2, #EEF1F4); color: var(--muted, #6B7A76); font-size: 13px; }
+.hitem.as-btn { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.hlist > li { list-style: none; }
+.dim { opacity: .25; }
+.bub small { display: block; margin-top: 2px; font-size: 11px; opacity: .65; }
+.filebtn { flex: none; cursor: pointer; }
+.idtile { width: 100%; }
+.alert { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 10px 0; border-bottom: 1px solid var(--line, #E1E7EE); cursor: pointer; }
+.alert.unread b { color: var(--accent, #35746E); }
+.alert small { display: block; color: var(--muted, #6B7A76); }
+.docpair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.docpair img { width: 100%; border-radius: 8px; border: 1px solid var(--line, #E1E7EE); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.idtile .idtx { flex: 1; min-width: 0; }
+.idtile .filebtn { width: auto; min-width: 84px; }
