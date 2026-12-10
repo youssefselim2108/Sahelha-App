@@ -52,9 +52,15 @@ describe('FR-VER: a new technician is hidden until the admin verifies them', () 
   test('register technician → not matched → verified → matched', async () => {
     await request(app).post('/api/auth/register').send({ name: 'Tarek Fathy', phone: '01555555555', password: 'longenough', role: 'technician',
       technician: { trades: ['painting'], years: 4, lat, lng, radiusKm: 10, diagnosticFee: 120 } }).expect(201);
+    const tarek = (await request(app).post('/api/auth/login').send({ phone: '01555555555', password: 'longenough' })).body.token;
     const before = (await request(app).get('/api/matches').query({ category: 'painting', lat, lng })).body.candidates;
     expect(before).toEqual([]);
     const queue = (await api('get', '/api/admin/technicians?pending=1', admin).expect(200)).body;
+    await api('patch', `/api/admin/technicians/${queue[0]._id}/verify`, admin).send({ verified: true }).expect(409); // no ID photos yet
+    const id = 'data:image/png;base64,iVBORw0KGgo=';
+    await api('post', '/api/technicians/me/documents', tarek).send({ front: id, back: 'nope' }).expect(400);
+    await api('post', '/api/technicians/me/documents', tarek).send({ front: id, back: id }).expect(200);
+    expect((await api('get', `/api/admin/technicians/${queue[0]._id}/documents`, admin).expect(200)).body.back).toBe(id);
     await api('patch', `/api/admin/technicians/${queue[0]._id}/verify`, admin).send({ verified: true }).expect(200);
     const after = (await request(app).get('/api/matches').query({ category: 'painting', lat, lng })).body.candidates;
     expect(after.map((c) => c.name)).toEqual(['Tarek Fathy']);

@@ -5,11 +5,11 @@ const { HttpError, wrap } = require('../../errors');
 const { sign, guard } = require('../../guard');
 const C = require('../../config');
 
-const pub = (u) => ({ id: u._id, name: u.name, phone: u.phone, role: u.role });
+const pub = (u) => ({ id: u._id, name: u.name, phone: u.phone, role: u.role, area: u.area });
 
-// POST /api/auth/register {name, phone, password, role, technician?: {trades, years, lat, lng, radiusKm, diagnosticFee}}
+// POST /api/auth/register {name, phone, password, role, area?, technician?: {trades, years, areas, lat, lng, radiusKm, diagnosticFee}}
 router.post('/register', wrap(async (req, res) => {
-  const { name, phone, password, role = 'customer', technician: t } = req.body || {};
+  const { name, phone, password, role = 'customer', area, technician: t } = req.body || {};
   if (!['customer', 'technician'].includes(role)) throw new HttpError(400, 'role must be customer or technician'); // admins are created by the platform
   if (typeof password !== 'string' || password.length < 8) throw new HttpError(400, 'password must be at least 8 characters');
   if (await User.exists({ phone })) throw new HttpError(409, 'This number already has an account');
@@ -17,10 +17,11 @@ router.post('/register', wrap(async (req, res) => {
     throw new HttpError(400, 'technician needs trades, lat and lng');
   }
 
-  const user = new User({ name, phone, role, passwordHash: await bcrypt.hash(password, 10) });
+  const user = new User({ name, phone, role, area: typeof area === 'string' ? area : undefined, passwordHash: await bcrypt.hash(password, 10) });
   await user.validate().catch((e) => { throw new HttpError(400, e.message); });
   if (role === 'technician') {
     const tech = new Technician({ user: user._id, name, trades: t.trades.filter((x) => C.CATEGORIES.includes(x)), years: t.years,
+      areas: Array.isArray(t.areas) ? t.areas.filter((a) => typeof a === 'string').slice(0, 10) : [],
       base: { lat: t.lat, lng: t.lng }, radiusKm: t.radiusKm, diagnosticFee: t.diagnosticFee }); // verified stays false (FR-VER)
     await tech.validate().catch((e) => { throw new HttpError(400, e.message); });
     await user.save();

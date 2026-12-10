@@ -4,8 +4,8 @@ Smart home services & maintenance platform for Egypt. Graduation Project, ESLSCA
 
 | Folder | What | Status |
 | --- | --- | --- |
-| `/` (root) | Clickable prototype of the customer and technician apps (admin approval is a simulated button) | The technician list comes from the backend; the rest is simulated |
-| `backend/` | Node.js + Express REST API on MongoDB | Matching + reliability score working |
+| `/` (root) | Web app with three phones side by side: customer, technician and admin | Every screen reads and writes the API |
+| `backend/` | Node.js + Express REST API on MongoDB | 27 tests |
 | `classifier/` | Python AI request classifier (D12) | Trained & evaluated |
 
 ## Run it
@@ -13,37 +13,41 @@ Smart home services & maintenance platform for Egypt. Graduation Project, ESLSCA
 ```bash
 cd backend
 npm install
-npm test        # 18 tests: scores, matching, auth, requests, bookings, quotation rule
+npm test        # 27 tests
 npm start       # open http://localhost:4000
-./demo.sh       # in a second terminal: the whole flow, sign-in to completed job
+./demo.sh       # in a second terminal: the API flow with curl, sign-in to completed job
 ```
 
-Without `MONGO_URI` set, `npm start` runs an in-memory MongoDB filled with 6 demo technicians.
-In the prototype, sign in (the demo number and code `4829` are filled in), describe a problem and
-tap **Find technicians**: the ranked list and the reliability scores come from the backend.
+Without `MONGO_URI` set, `npm start` runs an in-memory MongoDB filled with demo data, so everything resets on restart.
+Start the classifier too (see below) to get AI category suggestions; without it the customer picks the service by hand.
 
-## Backend: what works now (40% milestone)
+Demo accounts (password `sahelha123`): customer `01001234567`, admin `01000000000`,
+technicians `01110000000` (Ahmed, AC) to `01110000005`. A full run: book Ahmed in Customer view, switch to
+Technician view and accept, drive, arrive, add a before photo, quote; approve in Customer view; start, add an after
+photo, complete; pay and rate in Customer view. New technicians send ID photos and wait for the Admin view.
 
-Done: D04 authentication, D05 booking, D07 matching, D12 AI classification, plus the verification step of D03
-and the quotation rule of D09 that booking depends on. `npm test` runs 18 tests.
+## What works
 
-| Endpoint | Who | What | SRS |
-| --- | --- | --- | --- |
-| `POST /api/auth/register`, `/login`, `GET /me` | anyone | Phone + password, bcrypt hash, JWT, one role per account | FR-AUTH |
-| `POST /api/requests/classify` | customer | Asks the Python classifier; after 3 s or on error returns `null` so the customer picks by hand | FR-AI-01/03 |
-| `POST /api/requests`, `GET /mine` | customer | Category, description, location, future time slot | FR-REQ |
-| `GET /api/matches` | anyone | Verified, online, right trade, in range; ranked by match score | FR-MAT, FR-REL |
-| `POST /api/bookings` | customer | Book a matched technician; no second active booking, no double booking in the same hour | FR-BOK |
-| `PATCH /api/bookings/:id/status` | customer / technician | Confirmed → Assigned → OnTheWay → Arrived → ServiceStarted → Completed; each move logged as a StatusEvent | FR-TRK, BR-01, BR-05 |
-| `POST /api/bookings/:id/quote`, `/quote/approve` | technician / customer | Itemised quote, total computed by the server; work cannot start before approval | FR-QUO, BR-02 |
-| `GET /api/admin/technicians`, `PATCH .../verify` | admin | Verification queue; unverified technicians are never matched | FR-VER |
+| Area | Endpoints | SRS |
+| --- | --- | --- |
+| Accounts | `POST /api/auth/register`, `/login`, `GET /me` (bcrypt, JWT, one role per account) | FR-AUTH |
+| Verification | `POST /api/technicians/me/documents`; admin `GET /api/admin/technicians`, `.../documents`, `PATCH .../verify` | FR-VER |
+| Request + AI | `POST /api/requests/classify` (3 s timeout, `null` when unsure or down), `POST /api/requests` | FR-REQ, FR-AI |
+| Matching | `GET /api/matches?category&lat&lng&sort`, `GET /api/technicians/:id` with reviews | FR-MAT, FR-REL |
+| Booking | `POST /api/bookings`, `PATCH /:id/status` (BR-01, BR-05), `PATCH /:id/slot` (reschedule); a technician who declined is not offered the same request again | FR-BOK, FR-TRK |
+| Quotation | `POST /:id/quote`, `/quote/approve`, `/quote/reject`; versions; no start before approval (BR-02) | FR-QUO |
+| Payment + invoice | `POST /:id/pay`: cash after the job (C4), invoice number, 30-day warranty | FR-QUO |
+| Job record | `POST/GET /:id/photos` (before at Arrived, after while working), `GET /api/bookings/history` | FR-HIS |
+| Reviews | `POST /:id/review`: one per completed booking, updates rating and reliability inputs | FR-REV |
+| Notifications | `GET /api/notifications`, `POST /read`: every booking change alerts the other side; the apps poll every 4 s | FR-NOT |
+| Chat | `GET/POST /:id/messages` while the job is active | FR-MSG |
+| Admin | `GET /api/admin/bookings`, `/stats`; technician online/offline `PATCH /api/technicians/me` | FR-ADM (part) |
 
-Demo accounts (password `sahelha123`): customer `01001234567`, admin `01000000000`, technicians `01110000000`–`01110000005`.
+Database: `User`, `Technician`, `Request`, `Booking` (quotation, photos, payment embedded), `StatusEvent` (append-only),
+`Review`, `Message`, `Notification`.
 
-Database: `User`, `Technician`, `Request`, `Booking` (with embedded quotation), `StatusEvent` (append-only).
-
-Not built yet: reviews, history, notifications, chat, complaints, admin dashboard UI. The prototype UI still
-simulates sign-in and booking; only "Find technicians" calls the backend.
+Not built yet: web push (alerts are in-app only), Google Maps (area centres and straight-line distance stand in),
+complaints (FR-CMP), review moderation and weight settings for the admin, online payment.
 
 ## Classifier
 
