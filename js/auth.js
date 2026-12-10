@@ -1,28 +1,27 @@
-/* Sign in, create account, one-time code, and technician approval.
-   The same screens serve both roles; SH.S.view says which phone session is showing. */
+/* Sign in, create account, and the technician's verification screen (FR-AUTH, FR-VER).
+   The same screens serve every app; SH.S.view says which phone is showing. */
 (function (SH) {
   var D = SH.data, esc = SH.esc;
 
   function role() { return SH.S.view; }
-  function isCust() { return role() === 'customer'; }
+  var TITLE = { customer: 'Customer sign-in', provider: 'Technician sign-in', admin: 'Admin sign-in' };
+  var TAG = { customer: 'Home services, made simple', provider: 'Sahelha for service providers', admin: 'Sahelha operations' };
   function logo() { return '<div class="mark" aria-hidden="true">سهّلها</div>'; }
+  function errHtml() { var U = SH.U(); return U.err ? '<p class="err" role="alert">' + esc(U.err) + '</p>' : ''; }
 
   /* ---------------- screens ---------------- */
   function signin() {
-    var U = SH.U(), c = isCust();
+    var U = SH.U(), r = role();
     return SH.scr('signin',
       '<div class="body authbody">' +
         '<div class="brandblock">' + logo() + '<h1 class="wordmark">Sahelha</h1>' +
-        '<p class="tagline">' + (c ? 'Home services, made simple' : 'Sahelha for service providers') + '</p>' +
-        '<span class="rolechip">' + (c ? 'Customer sign-in' : 'Technician sign-in') + '</span></div>' +
+        '<p class="tagline">' + TAG[r] + '</p><span class="rolechip">' + TITLE[r] + '</span></div>' +
         SH.input('fPhone', 'Mobile number', 'f.phone', U.f.phone, { type: 'tel', mode: 'tel', max: 16, enter: 'signIn' }) +
-        SH.input('fCode', 'Verification code', 'f.code', U.f.code, { mode: 'numeric', max: 4, enter: 'signIn' }) +
-        (U.err ? '<p class="err" role="alert">' + esc(U.err) + '</p>' : '') +
-        SH.btn('Sign in', 'signIn') +
-        SH.btn('Create account', 'aGo', { kind: 'ghost', arg: 'signup' }) +
-        '<button class="linkbtn" data-act="setView"' + SH.arg(c ? 'provider' : 'customer') + '>' + (c ? "I'm a service provider" : "I'm a customer") + '</button>' +
-        '<p class="hint">Sign-in is simulated for the prototype. The ' + (c ? 'demo customer' : 'demo technician') +
-        ' number and the code are already filled in.</p>' +
+        SH.input('fPass', 'Password', 'f.password', U.f.password, { type: 'password', max: 64, enter: 'signIn' }) +
+        errHtml() + SH.btn('Sign in', 'signIn') +
+        (r === 'admin' ? '' : SH.btn('Create account', 'aGo', { kind: 'ghost', arg: 'signup' })) +
+        '<p class="hint">Demo accounts use the password ' + SH.DEMO_PASSWORD + '. ' +
+        (r === 'provider' ? 'Technicians 01110000000 to 01110000005 are Ahmed, Mostafa, Karim, Youssef (AC), Hany (plumbing) and Sameh (electrical).' : 'The demo number is filled in.') + '</p>' +
       '</div>');
   }
 
@@ -33,71 +32,68 @@
       return SH.chip(a, multi ? 'toggleArea' : 'setArea', a, on);
     }).join('') + '</div>';
   }
-
-  function idTile(key, title) {
-    var on = SH.U().f[key];
-    return '<button class="idtile' + (on ? ' on' : '') + '" data-act="toggleId" data-arg="' + key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-      '<span class="idic">' + SH.icon(on ? 'check' : 'upload', 22) + '</span>' +
-      '<span class="idtx"><b>' + esc(title) + '</b><small>' + (on ? (key === 'idFront' ? 'id-front.jpg added' : 'id-back.jpg added') : 'Tap to add a sample photo') + '</small></span></button>';
+  function stepper(label, key, unit, step) {
+    var v = SH.U().f[key];
+    return '<div class="field"><span class="lbl">' + label + '</span><div class="stepper">' +
+      '<button class="sbtn" data-act="fStep" data-arg="' + key + ':-' + step + '" aria-label="Less">' + SH.icon('minus', 20) + '</button>' +
+      '<output class="sval">' + esc(unit(v)) + '</output>' +
+      '<button class="sbtn" data-act="fStep" data-arg="' + key + ':' + step + '" aria-label="More">' + SH.icon('plus', 20) + '</button></div></div>';
   }
 
   function signup() {
-    var U = SH.U(), c = isCust(), f = U.f;
+    var U = SH.U(), c = role() === 'customer', f = U.f;
     var h = '<div class="body">' +
-      '<p class="lede">' + (c ? 'Book trusted technicians and keep a record of every visit.' : 'Tell us about your work. We verify every technician before they can take jobs.') + '</p>' +
-      SH.input('fName', 'Full name', 'f.name', f.name, { max: 40, ph: c ? 'Nour Hassan' : 'Ahmed Salah' }) +
-      SH.input('fSPhone', 'Mobile number', 'f.sPhone', f.sPhone, { type: 'tel', mode: 'tel', max: 16, ph: '010 0123 4567' });
+      '<p class="lede">' + (c ? 'Book trusted technicians and keep a record of every visit.' : 'Tell us about your work. An admin checks your ID before you can take jobs.') + '</p>' +
+      SH.input('fName', 'Full name', 'f.name', f.name, { max: 60, ph: c ? 'Nour Hassan' : 'Ahmed Salah' }) +
+      SH.input('fSPhone', 'Mobile number', 'f.sPhone', f.sPhone, { type: 'tel', mode: 'tel', max: 16, ph: '010 0123 4567' }) +
+      SH.input('fSPass', 'Password (8 characters or more)', 'f.sPassword', f.sPassword, { type: 'password', max: 64 });
     if (c) {
       h += '<div class="field"><span class="lbl">Your area</span>' + areaChips(false) + '</div>';
     } else {
       h += '<div class="field"><span class="lbl">Your trade</span><div class="chips">' + D.TRADES.map(function (t) {
         return SH.chip(t.label, 'setTrade', t.id, f.trade === t.id);
-      }).join('') + '</div><p class="hint left">The prototype\'s customer app lists air-conditioning technicians, so choose that one to receive the demo request.</p></div>' +
-      '<div class="field"><span class="lbl">Years of experience</span><div class="stepper">' +
-        '<button class="sbtn" data-act="yearsStep" data-arg="-1" aria-label="Fewer years">' + SH.icon('minus', 20) + '</button>' +
-        '<output class="sval">' + f.years + (f.years === 1 ? ' year' : ' years') + '</output>' +
-        '<button class="sbtn" data-act="yearsStep" data-arg="1" aria-label="More years">' + SH.icon('plus', 20) + '</button></div></div>' +
-      '<div class="field"><span class="lbl">Areas you cover</span>' + areaChips(true) + '</div>' +
-      '<div class="field"><span class="lbl">Identity check</span>' + idTile('idFront', 'National ID, front') + idTile('idBack', 'National ID, back') +
-        '<p class="hint left">Real photos are not collected in the prototype.</p></div>';
+      }).join('') + '</div></div>' +
+      stepper('Years of experience', 'years', function (v) { return v + (v === 1 ? ' year' : ' years'); }, 1) +
+      stepper('Diagnostic fee per visit', 'fee', SH.egp, 10) +
+      '<div class="field"><span class="lbl">Areas you cover (the first is your base)</span>' + areaChips(true) + '</div>';
     }
-    h += (U.err ? '<p class="err" role="alert">' + esc(U.err) + '</p>' : '') + '</div>' +
-      SH.foot(SH.btn('Continue', 'startSignup'));
-    return SH.scr('signup', SH.hdr('Create account', 'aGo', 'signin') + h);
+    h += errHtml() + '</div>';
+    return SH.scr('signup', SH.hdr('Create account', 'aGo', 'signin') + h + SH.foot(SH.btn(c ? 'Create account' : 'Create account and continue', 'register')));
   }
 
-  function otp() {
-    var U = SH.U(), phone = SH.normPhone(U.f.sPhone);
-    return SH.scr('otp', SH.hdr('Verify your number', 'aGo', 'signup') +
-      '<div class="body">' +
-      '<p class="lede">We sent a 4-digit code to <b>' + esc(SH.fmtPhone(phone)) + '</b>.</p>' +
-      SH.input('fOtp', 'Verification code', 'f.otp', U.f.otp, { mode: 'numeric', max: 4, enter: 'verifyOtp' }) +
-      (U.err ? '<p class="err" role="alert">' + esc(U.err) + '</p>' : '') +
-      '<p class="hint left">Simulated: no text message is sent. The code ' + SH.OTP + ' is already filled in.</p></div>' +
-      SH.foot(SH.btn(isCust() ? 'Verify and create account' : 'Verify and submit', 'verifyOtp')));
+  function idTile(side) {
+    var have = SH.U().f['id' + side];
+    return '<div class="idtile' + (have ? ' on' : '') + '"><span class="idic">' + SH.icon(have ? 'check' : 'id', 22) + '</span>' +
+      '<span class="idtx"><b>National ID, ' + side + '</b><small>' + (have ? 'Ready to send' : 'Take a photo or choose a file') + '</small></span>' +
+      '<label class="btn btn-soft btn-sm filebtn"><input type="file" accept="image/*" capture="environment" data-file="id:' + side + '" hidden><span>' + (have ? 'Change' : 'Add') + '</span></label></div>';
   }
 
   function pending() {
-    var U = SH.U(), a = SH.find(SH.S.accounts, function (x) { return x.id === U.pendingId; });
-    if (!a) { return signin(); }
+    var U = SH.U(), t = U.tech, f = U.f;
+    if (!t) return SH.scr('pending', '<div class="body centerbody"><p class="lede">Loading your profile…</p></div>');
     function row(done, text) {
       return '<li class="' + (done ? 'done' : 'wait') + '"><span class="dot">' + SH.icon(done ? 'check' : 'hourglass', 16) + '</span><span>' + esc(text) + '</span></li>';
     }
-    return SH.scr('pending',
-      '<div class="body centerbody">' +
-        '<div class="bigicon">' + SH.icon('hourglass', 40) + '</div>' +
-        '<h2>We are reviewing your documents</h2>' +
-        '<p class="lede">Thanks, ' + esc(SH.first(a.name)) + '. Your account becomes active once an admin has checked your identity. This usually takes a short while.</p>' +
-        '<ul class="steps">' + row(true, 'Mobile number verified') + row(true, 'National ID added') + row(false, 'Admin review in progress') + '</ul>' +
-        SH.note('proto', '<b>Prototype control.</b> In the real product an admin approves you from the web dashboard. Tap below to play the admin.', 'shield') +
-        SH.btn('Simulate admin approval', 'approveTech', { kind: 'amber' }) +
-        SH.btn('Sign out', 'signOut', { kind: 'ghost' }) +
-      '</div>');
+    var h = '<div class="body">' +
+      '<div class="centerbody"><div class="bigicon">' + SH.icon(t.hasDocuments ? 'hourglass' : 'id', 40) + '</div>' +
+      '<h2>' + (t.hasDocuments ? 'We are checking your ID' : 'Add your national ID') + '</h2>' +
+      '<p class="lede">Thanks, ' + esc(SH.first(t.name)) + '. Customers can book you once an admin has checked your identity.</p></div>' +
+      '<ul class="steps">' + row(true, 'Account created') + row(t.hasDocuments, 'National ID sent') + row(false, 'Admin review') + '</ul>';
+    if (t.rejected) {
+      h += SH.note('warn', '<b>Your application was not approved.</b> Contact Sahelha support to find out why.', 'bell');
+    } else if (!t.hasDocuments) {
+      h += idTile('front') + idTile('back') +
+        SH.btn('Use sample ID photos (demo)', 'sampleIds', { kind: 'ghost', sm: true }) + errHtml() +
+        SH.btn('Send for review', 'sendIds', { disabled: !(f.idfront && f.idback) });
+    } else {
+      h += SH.note('info', 'An admin reviews new technicians from the Admin view. This page updates on its own.', 'shield');
+    }
+    h += SH.btn('Sign out', 'signOut', { kind: 'ghost' }) + '</div>';
+    return SH.scr('pending', SH.hdr('Verification') + h);
   }
 
-  SH.screens.customer.signin = SH.screens.provider.signin = signin;
+  SH.screens.customer.signin = SH.screens.provider.signin = SH.screens.admin.signin = signin;
   SH.screens.customer.signup = SH.screens.provider.signup = signup;
-  SH.screens.customer.otp = SH.screens.provider.otp = otp;
   SH.screens.provider.pending = pending;
 
   /* ---------------- actions ---------------- */
@@ -106,74 +102,51 @@
   A.aGo = function (screen) { SH.go(screen); };
 
   A.signIn = function () {
-    var U = SH.U(), r = role(), c = r === 'customer';
-    var phone = SH.normPhone(U.f.phone);
+    var U = SH.U(), r = role(), phone = SH.normPhone(U.f.phone);
     if (!phone) { U.err = 'Enter a valid Egyptian mobile number, like 0100 123 4567.'; return; }
-    var acc = SH.find(SH.S.accounts, function (a) { return a.role === r && a.phone === phone; });
-    if (!acc) { U.err = 'No ' + (c ? 'customer' : 'technician') + ' account uses this number. Create one, or use the demo number.'; return; }
-    if (String(U.f.code).trim() !== SH.OTP) { U.err = 'That code is not right. The demo code is ' + SH.OTP + '.'; return; }
-    SH.mark(c ? 'c_auth' : 'p_auth');
-    if (!c && acc.status === 'pending') { U.pendingId = acc.id; SH.go('pending'); return; }
-    U.uid = acc.id; U.tab = 'home'; SH.go('home');
-    if (!c) SH.mark('p_verified');
+    return SH.api('POST', '/auth/login', { phone: phone, password: U.f.password }, r).then(function (res) {
+      if (res.user.role !== SH.SERVER_ROLE[r]) throw new Error('This number belongs to a ' + res.user.role + ' account. Use the ' + res.user.role + ' view.');
+      SH.mark(r === 'customer' ? 'c_auth' : r === 'provider' ? 'p_auth' : 'a_auth');
+      return SH.signIn(r, res);
+    });
   };
 
-  A.startSignup = function () {
+  A.register = function () {
     var U = SH.U(), r = role(), f = U.f;
     var name = f.name.trim(), phone = SH.normPhone(f.sPhone);
     if (name.length < 2) { U.err = 'Enter your full name.'; return; }
     if (!phone) { U.err = 'Enter a valid Egyptian mobile number, like 0100 123 4567.'; return; }
-    if (SH.S.accounts.some(function (a) { return a.role === r && a.phone === phone; })) { U.err = 'This number already has an account. Go back and sign in instead.'; return; }
-    if (r === 'provider') {
+    if (f.sPassword.length < 8) { U.err = 'Use a password of at least 8 characters.'; return; }
+    var body = { name: name, phone: phone, password: f.sPassword, role: SH.SERVER_ROLE[r] };
+    if (r === 'customer') body.area = f.area;
+    else {
       if (!f.areas.length) { U.err = 'Choose at least one area you cover.'; return; }
-      if (!f.idFront || !f.idBack) { U.err = 'Add both sides of your national ID to continue.'; return; }
+      var base = D.AREA_POINTS[f.areas[0]];
+      body.technician = { trades: [f.trade], years: f.years, areas: f.areas.slice(), lat: base.lat, lng: base.lng, radiusKm: 15, diagnosticFee: f.fee };
     }
-    f.otp = SH.OTP;
-    SH.go('otp');
+    return SH.api('POST', '/auth/register', body, r).then(function (res) {
+      SH.mark(r === 'customer' ? 'c_auth' : 'p_auth');
+      f.name = ''; f.sPhone = ''; f.sPassword = ''; f.phone = phone;
+      return SH.signIn(r, res).then(function () {
+        if (r === 'customer') SH.flash('ok', 'Welcome to Sahelha, ' + SH.first(name) + '.');
+      });
+    });
   };
 
-  A.verifyOtp = function () {
-    var U = SH.U(), r = role(), f = U.f, S = SH.S;
-    if (String(f.otp).trim() !== SH.OTP) { U.err = 'That code is not right. The demo code is ' + SH.OTP + '.'; return; }
-    var phone = SH.normPhone(f.sPhone);
-    S.n.acc += 1;
-    var acc = { id: (r === 'customer' ? 'c' : 'p') + (S.n.acc + 1), role: r, name: f.name.trim(), phone: phone };
-    if (r === 'customer') {
-      acc.area = f.area;
-      S.accounts.push(acc);
-      U.uid = acc.id; U.tab = 'home';
-      SH.mark('c_auth');
-      SH.go('home');
-      SH.flash('ok', 'Welcome to Sahelha, ' + SH.first(acc.name) + '.');
-    } else {
-      acc.trade = f.trade; acc.years = f.years; acc.areas = f.areas.slice(); acc.status = 'pending';
-      S.accounts.push(acc);
-      U.pendingId = acc.id;
-      SH.mark('p_auth');
-      SH.go('pending');
-    }
-    f.name = ''; f.sPhone = '';
+  A.sampleIds = function () {
+    var f = SH.U('provider').f;
+    return Promise.all([SH.sampleImage('front'), SH.sampleImage('back')]).then(function (x) { f.idfront = x[0]; f.idback = x[1]; });
+  };
+  SH.fileHooks['id'] = function (side, dataUrl) { SH.U('provider').f['id' + side] = dataUrl; };
+  A.sendIds = function () {
+    var f = SH.U('provider').f;
+    if (!f.idfront || !f.idback) return;
+    return SH.api('POST', '/technicians/me/documents', { front: f.idfront, back: f.idback }, 'provider').then(function (t) {
+      SH.U('provider').tech = t; f.idfront = f.idback = null;
+    });
   };
 
-  A.approveTech = function () {
-    var U = SH.U('provider'), S = SH.S;
-    var acc = SH.find(S.accounts, function (a) { return a.id === U.pendingId; });
-    if (!acc) return;
-    acc.status = 'verified';
-    S.n.tech += 1;
-    var t = D.newTech(acc, S.n.tech);
-    S.techs.push(t);
-    acc.techId = t.id;
-    U.uid = acc.id; U.pendingId = null; U.tab = 'home';
-    SH.mark('p_verified');
-    SH.go('home', 'provider');
-    SH.flash('ok', 'You are verified. Customers can now find and book you.', 'provider');
-  };
-
-  A.signOut = function () {
-    var r = role();
-    SH.S.ui[r] = SH.newUi(r);
-  };
+  A.signOut = function () { SH.signOutRole(role()); };
 
   A.setArea = function (a) { SH.U().f.area = a; };
   A.toggleArea = function (a) {
@@ -181,9 +154,8 @@
     if (i >= 0) list.splice(i, 1); else list.push(a);
   };
   A.setTrade = function (t) { SH.U().f.trade = t; };
-  A.yearsStep = function (d) {
-    var f = SH.U().f;
-    f.years = Math.min(40, Math.max(1, f.years + Number(d)));
+  A.fStep = function (arg) {
+    var f = SH.U().f, p = String(arg).split(':'), lim = { years: [0, 40], fee: [50, 1000] }[p[0]];
+    if (lim) f[p[0]] = Math.min(lim[1], Math.max(lim[0], f[p[0]] + Number(p[1])));
   };
-  A.toggleId = function (k) { var f = SH.U().f; f[k] = !f[k]; };
 })((window.SH = window.SH || {}));

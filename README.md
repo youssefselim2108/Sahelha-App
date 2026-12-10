@@ -4,8 +4,8 @@ Smart home services & maintenance platform for Egypt. Graduation Project, ESLSCA
 
 | Folder | What | Status |
 | --- | --- | --- |
-| `/` (root) | Clickable prototype of the customer and technician apps (admin approval is a simulated button) | The technician list comes from the backend; the rest is simulated |
-| `backend/` | Node.js + Express REST API on MongoDB | Matching + reliability score working |
+| `/` (root) | Web app with three phones side by side: customer, technician and admin | Every screen reads and writes the API |
+| `backend/` | Node.js + Express REST API on MongoDB | 27 tests |
 | `classifier/` | Python AI request classifier (D12) | Trained & evaluated |
 
 ## Run it
@@ -13,30 +13,41 @@ Smart home services & maintenance platform for Egypt. Graduation Project, ESLSCA
 ```bash
 cd backend
 npm install
-npm test        # 9 tests: reliability score, match score, matching API
+npm test        # 27 tests
 npm start       # open http://localhost:4000
+./demo.sh       # in a second terminal: the API flow with curl, sign-in to completed job
 ```
 
-Without `MONGO_URI` set, `npm start` runs an in-memory MongoDB filled with 6 demo technicians.
-In the prototype, sign in (the demo number and code `4829` are filled in), describe a problem and
-tap **Find technicians**: the ranked list and the reliability scores come from the backend.
+Without `MONGO_URI` set, `npm start` runs an in-memory MongoDB filled with demo data, so everything resets on restart.
+Start the classifier too (see below) to get AI category suggestions; without it the customer picks the service by hand.
 
-## Backend: what works now (D07)
+Demo accounts (password `sahelha123`): customer `01001234567`, admin `01000000000`,
+technicians `01110000000` (Ahmed, AC) to `01110000005`. A full run: book Ahmed in Customer view, switch to
+Technician view and accept, drive, arrive, add a before photo, quote; approve in Customer view; start, add an after
+photo, complete; pay and rate in Customer view. New technicians send ID photos and wait for the Admin view.
 
-`GET /api/matches?category=ac&lat=29.96&lng=31.25&sort=best|nearest|cheapest|rating`
+## What works
 
-| Rule | SRS |
-| --- | --- |
-| Only verified, online technicians in the right trade whose service area covers the location | FR-MAT-01, FR-VER-05 |
-| Ranked by a weighted match score: reliability 30%, rating 20%, distance 20%, price 15%, experience 15% | FR-MAT-02/03 |
-| Reliability score from five inputs: on-time 30%, few cancellations 20%, rating 20%, completed jobs 15%, repeat customers 15% | FR-REL-01/02 |
-| Fewer than 5 completed jobs → shown as "New" | FR-REL-06 |
-| Sort by nearest, cheapest or rating; at most 10 results; a message when nobody is found | FR-MAT-05/06/07 |
+| Area | Endpoints | SRS |
+| --- | --- | --- |
+| Accounts | `POST /api/auth/register`, `/login`, `GET /me` (bcrypt, JWT, one role per account) | FR-AUTH |
+| Verification | `POST /api/technicians/me/documents`; admin `GET /api/admin/technicians`, `.../documents`, `PATCH .../verify` | FR-VER |
+| Request + AI | `POST /api/requests/classify` (3 s timeout, `null` when unsure or down), `POST /api/requests` | FR-REQ, FR-AI |
+| Matching | `GET /api/matches?category&lat&lng&sort`, `GET /api/technicians/:id` with reviews | FR-MAT, FR-REL |
+| Booking | `POST /api/bookings`, `PATCH /:id/status` (BR-01, BR-05), `PATCH /:id/slot` (reschedule); a technician who declined is not offered the same request again | FR-BOK, FR-TRK |
+| Quotation | `POST /:id/quote`, `/quote/approve`, `/quote/reject`; versions; no start before approval (BR-02) | FR-QUO |
+| Payment + invoice | `POST /:id/pay`: cash after the job (C4), invoice number, 30-day warranty | FR-QUO |
+| Job record | `POST/GET /:id/photos` (before at Arrived, after while working), `GET /api/bookings/history` | FR-HIS |
+| Reviews | `POST /:id/review`: one per completed booking, updates rating and reliability inputs | FR-REV |
+| Notifications | `GET /api/notifications`, `POST /read`: every booking change alerts the other side; the apps poll every 4 s | FR-NOT |
+| Chat | `GET/POST /:id/messages` while the job is active | FR-MSG |
+| Admin | `GET /api/admin/bookings`, `/stats`; technician online/offline `PATCH /api/technicians/me` | FR-ADM (part) |
 
-Database: one `Technician` collection (trades, experience, service area, fee, verified, job statistics).
+Database: `User`, `Technician`, `Request`, `Booking` (quotation, photos, payment embedded), `StatusEvent` (append-only),
+`Review`, `Message`, `Notification`.
 
-Not built yet (next milestones): accounts and sign-in, saving requests, bookings and job status,
-quotations, admin, notifications, reviews, history, chat and complaints.
+Not built yet: web push (alerts are in-app only), Google Maps (area centres and straight-line distance stand in),
+complaints (FR-CMP), review moderation and weight settings for the admin, online payment.
 
 ## Classifier
 
@@ -44,7 +55,7 @@ quotations, admin, notifications, reviews, history, chat and complaints.
 cd classifier
 pip install scikit-learn pandas joblib matplotlib
 python train.py   # compares 4 models, writes results/metrics.json + confusion_matrix.png, saves model.joblib
-python serve.py   # http://127.0.0.1:5001/classify
+python serve.py   # http://127.0.0.1:5001/classify (retrain first if your scikit-learn version differs)
 ```
 
 Data: 120 team-written requests for the six SRS categories (20 per category, half Egyptian Arabic,

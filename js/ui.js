@@ -65,7 +65,52 @@
       (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + ' value="' + esc(value) + '"></div>';
   };
 
-  /* ---------- illustrations (no photos in the prototype) ---------- */
+  /* ---------- pieces shared by the customer and technician apps ---------- */
+  SH.flashHtml = function () {
+    var f = SH.U().flash;
+    return f ? SH.note(f.kind === 'ok' ? 'ok' : 'info', esc(f.text), f.kind === 'ok' ? 'check' : 'bell') : '';
+  };
+  SH.techCard = function (p) {
+    return { name: p.name, first: SH.first(p.name), initials: SH.initials(p.name), av: SH.data.color(p.name) };
+  };
+  var WORD = { requested: ['New request', 'amber'], accepted: ['Accepted', 'ok'], enroute: ['On the way', 'ok'], arrived: ['Arrived', 'ok'],
+    started: ['In progress', 'ok'], completed: ['Waiting for payment', 'amber'], paid: ['Paid', 'ok'], declined: ['Declined', 'bad'], cancelled: ['Cancelled', 'bad'] };
+  SH.statusWord = function (s) { return (WORD[s] || [s])[0]; };
+  SH.pill = function (s) { return (WORD[s] || ['', 'ok'])[1]; };
+
+  SH.timeline = function (j) {
+    var step = SH.jobs.step(j);
+    return '<ol class="timeline">' + SH.jobs.STEPS.map(function (s, i) {
+      var cls = i < step || (i === step && (j.status === 'paid' || j.status === 'completed')) ? 'done' : i === step ? 'cur' : '';
+      return '<li class="' + cls + '"><span class="dot">' + (cls === 'done' ? SH.icon('check', 14) : '') + '</span><span>' + esc(s) + '</span></li>';
+    }).join('') + '</ol>';
+  };
+
+  SH.quoteCard = function (q, totalLabel) {
+    return '<div class="card qcard">' + q.items.map(function (i) {
+      return '<div class="qline"><span>' + esc(i.label) + '</span><b>' + esc(SH.egp(i.amount)) + '</b></div>';
+    }).join('') + '<div class="qline total"><span>' + esc(totalLabel || 'Total') + '</span><b>' + esc(SH.egp(q.total)) + '</b></div></div>';
+  };
+
+  /* A job photo from the server; `always` shows a placeholder when there is none */
+  SH.photoHtml = function (j, kind, always) {
+    var cap = kind === 'before' ? 'Before the work' : 'After the work';
+    if (!j.photo[kind]) return always ? '<figure class="photo empty"><div class="nophoto">No photo</div><figcaption>' + cap + '</figcaption></figure>' : '';
+    var src = j.photos[kind];
+    return '<figure class="photo">' + (src ? '<img src="' + esc(src) + '" alt="' + esc(cap + ', ' + j.title) + '">' : '<div class="nophoto">Loading photo…</div>') +
+      '<figcaption>' + cap + '</figcaption></figure>';
+  };
+
+  SH.reviewList = function (list) {
+    if (!list || !list.length) return '<p class="plain">No reviews yet.</p>';
+    return '<ul class="hlist">' + list.map(function (r) {
+      return '<li class="hitem"><div class="hrow"><b>' + new Array(r.stars + 1).join('★') + '<span class="dim">' + new Array(6 - r.stars).join('★') + '</span></b><span>' + esc(r.by) + '</span></div>' +
+        (r.comment ? '<p>' + esc(r.comment) + '</p>' : '') +
+        (r.tags && r.tags.length ? '<div class="tags">' + r.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' : '') + '</li>';
+    }).join('') + '</ul>';
+  };
+
+  /* ---------- illustrations (sample photos for the demo) ---------- */
   SH.art = {
     before: function () {
       return '<svg class="art" viewBox="0 0 160 110" role="img" aria-label="Illustration: AC unit with a fault">' +
@@ -80,6 +125,14 @@
         '<rect x="20" y="20" width="120" height="38" rx="8" fill="#FFFFFF" stroke="#8FA39D" stroke-width="1.5"/>' +
         '<rect x="30" y="44" width="100" height="6" rx="3" fill="#C9D6D2"/><circle cx="124" cy="31" r="3" fill="#2E9E6B"/>' +
         '<circle cx="132" cy="92" r="11" fill="#2E9E6B"/><path d="M126.5 92l4 4 7-7.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    },
+    id: function (side) {
+      return '<svg class="art" viewBox="0 0 160 110" role="img" aria-label="Sample national ID, ' + side + '">' +
+        '<rect width="160" height="110" fill="#EEF1F4"/><rect x="14" y="14" width="132" height="82" rx="8" fill="#FFFFFF" stroke="#8FA39D" stroke-width="1.5"/>' +
+        (side === 'front' ? '<rect x="24" y="26" width="34" height="42" rx="4" fill="#C9D6D2"/><circle cx="41" cy="42" r="8" fill="#8FA39D"/>' +
+          '<rect x="66" y="30" width="66" height="6" rx="3" fill="#C9D6D2"/><rect x="66" y="44" width="50" height="6" rx="3" fill="#C9D6D2"/><rect x="66" y="58" width="58" height="6" rx="3" fill="#C9D6D2"/>'
+          : '<rect x="24" y="30" width="108" height="6" rx="3" fill="#C9D6D2"/><rect x="24" y="44" width="90" height="6" rx="3" fill="#C9D6D2"/><rect x="24" y="66" width="108" height="16" rx="2" fill="#8FA39D"/>') +
+        '<text x="80" y="104" font-size="8" text-anchor="middle" fill="#5B6B66" font-family="Arial">SAMPLE · ' + side.toUpperCase() + '</text></svg>';
     },
     unit: function (size) {
       size = size || 44;
