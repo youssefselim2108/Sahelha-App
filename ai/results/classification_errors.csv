@@ -1,0 +1,10 @@
+request_id,text,category,predicted
+R003,The split unit makes a loud rattling noise,ac,appliances
+R026,Water heater pipe burst and is flooding the floor,plumbing,appliances
+R036,ماسورة اتكسرت والمية مغرقة الأرض,plumbing,appliances
+R041,The breaker keeps tripping when I turn on the oven,electrical,ac
+R051,السكينة بتفصل لما بشغل الفرن,electrical,ac
+R060,العداد بيفصل كل يوم بالليل,electrical,plumbing
+R088,Repair a wobbly dining table leg,carpentry,painting
+R098,رجل الترابيزة بتتهز,carpentry,appliances
+R113,محتاج نقاش لشقة تلات أوض,painting,electrical

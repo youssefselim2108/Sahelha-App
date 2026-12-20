@@ -1,3 +1,8 @@
 node_modules/
 __pycache__/
 .env
+ai/public/
+ai/annotation/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/

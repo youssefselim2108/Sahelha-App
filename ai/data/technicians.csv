@@ -1,0 +1,25 @@
+technician_id,trade,skills,fee,district,availability,verified,rating,experience,source
+T01,ac,AC water leak repair;AC drain line cleaning;indoor unit service,180,Maadi,today,yes,4.8,9,simulated
+T02,ac,split AC installation;AC relocation;outdoor unit mounting,150,Nasr City,today,yes,4.6,6,simulated
+T03,ac|appliances,AC not cooling diagnosis;freon gas refill;compressor repair;fridge cooling repair,250,Dokki,today,yes,4.9,12,simulated
+T04,ac,AC filter cleaning;annual AC maintenance,100,Maadi,tomorrow,yes,5.0,2,simulated
+T05,plumbing,pipe leak repair;drain unblocking;sink and tap repair,150,Maadi,today,yes,4.7,8,simulated
+T06,electrical,circuit breaker repair;wiring faults;sockets and switches,120,Maadi,today,yes,4.4,5,simulated
+T07,ac|electrical,AC electrical faults;AC control board and remote errors;power cut and tripping problems,220,Heliopolis,today,yes,4.5,10,simulated
+T08,plumbing|appliances,water heater repair;washing machine drain repair;dishwasher repair,200,Nasr City,today,yes,4.6,11,simulated
+T09,plumbing,bathroom installation;toilet and flush tank installation;mixer replacement,170,Dokki,tomorrow,yes,4.5,7,simulated
+T10,plumbing,emergency burst pipe repair;ceiling leak detection;water pressure problems,260,Heliopolis,today,yes,4.8,14,simulated
+T11,plumbing|ac,floor drain cleaning;sewage smell treatment;AC drain line cleaning,130,New Cairo,today,no,4.2,4,simulated
+T12,electrical,lighting and chandelier installation;doorbell repair;new power outlets,140,Nasr City,today,yes,4.6,6,simulated
+T13,electrical|appliances,electrical panel replacement;burning smell and sparks repair;earth wiring;oven electrical faults,240,Dokki,today,yes,4.9,15,simulated
+T14,electrical,flickering lights repair;electricity meter tripping;short circuit tracing,160,Heliopolis,tomorrow,yes,4.3,8,simulated
+T15,appliances,fridge and freezer repair;fridge gas refill;compressor noise repair,190,Maadi,today,yes,4.7,9,simulated
+T16,appliances,washing machine repair;dryer drum repair;dishwasher repair,150,Heliopolis,today,yes,4.4,6,simulated
+T17,appliances,gas cooker and oven repair;burner ignition repair;microwave repair;water heater repair,180,Dokki,tomorrow,yes,4.6,10,simulated
+T18,carpentry|painting,door repair;door locks and frames;squeaky hinge repair;door painting,130,Maadi,today,yes,4.5,7,simulated
+T19,carpentry,custom shelves;built-in wardrobes;kitchen cabinets,220,Nasr City,this_week,yes,4.8,16,simulated
+T20,carpentry|painting,furniture assembly;bed and wardrobe assembly;table repair;paint touch up,110,Dokki,today,yes,4.3,3,simulated
+T21,carpentry,parquet and wooden floor repair;front door installation;cabinet hinges and drawers,200,Heliopolis,today,yes,4.6,12,simulated
+T22,painting,interior wall painting;full apartment painting;room colour change,150,Maadi,tomorrow,yes,4.5,8,simulated
+T23,painting,damp and peeling paint repair;waterproof paint;wall crack filling,230,Nasr City,today,yes,4.8,13,simulated
+T24,painting|carpentry,wallpaper removal;balcony railing painting;wood varnish,140,Sheikh Zayed,today,yes,4.1,5,simulated

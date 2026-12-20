@@ -1,0 +1,101 @@
+request_id,language,context,candidates,ranking,precision@3,ndcg@5,best_first
+R003,en,budget,5,Fixed weights (old),0.0,0.738,False
+R003,en,budget,5,Context only,0.0,0.738,False
+R003,en,budget,5,Semantic only (TF-IDF),0.667,0.839,False
+R003,en,budget,5,Semantic only (MiniLM),0.333,0.774,False
+R003,en,budget,5,Hybrid 0.45 / 0.55,0.0,0.738,False
+R014,ar,urgent,4,Fixed weights (old),0.333,0.626,False
+R014,ar,urgent,4,Context only,0.333,0.654,False
+R014,ar,urgent,4,Semantic only (TF-IDF),0.667,0.77,False
+R014,ar,urgent,4,Semantic only (MiniLM),0.667,0.695,False
+R014,ar,urgent,4,Hybrid 0.45 / 0.55,0.333,0.654,False
+R016,ar,standard,5,Fixed weights (old),0.333,0.987,True
+R016,ar,standard,5,Context only,0.333,0.741,False
+R016,ar,standard,5,Semantic only (TF-IDF),0.333,0.736,False
+R016,ar,standard,5,Semantic only (MiniLM),0.333,0.995,True
+R016,ar,standard,5,Hybrid 0.45 / 0.55,0.333,1.0,True
+R018,ar,standard,5,Fixed weights (old),0.667,0.757,False
+R018,ar,standard,5,Context only,0.333,0.64,False
+R018,ar,standard,5,Semantic only (TF-IDF),0.333,0.738,False
+R018,ar,standard,5,Semantic only (MiniLM),0.667,1.0,True
+R018,ar,standard,5,Hybrid 0.45 / 0.55,0.667,0.706,False
+R021,en,standard,4,Fixed weights (old),0.667,0.695,False
+R021,en,standard,4,Context only,0.333,0.727,False
+R021,en,standard,4,Semantic only (TF-IDF),0.667,1.0,True
+R021,en,standard,4,Semantic only (MiniLM),0.667,0.973,True
+R021,en,standard,4,Hybrid 0.45 / 0.55,0.667,0.695,False
+R030,en,standard,4,Fixed weights (old),0.333,0.719,False
+R030,en,standard,4,Context only,0.0,0.571,False
+R030,en,standard,4,Semantic only (TF-IDF),0.333,1.0,True
+R030,en,standard,4,Semantic only (MiniLM),0.333,0.975,True
+R030,en,standard,4,Hybrid 0.45 / 0.55,0.333,0.991,True
+R036,ar,standard,4,Fixed weights (old),0.333,0.652,False
+R036,ar,standard,4,Context only,0.333,0.734,False
+R036,ar,standard,4,Semantic only (TF-IDF),0.333,0.727,False
+R036,ar,standard,4,Semantic only (MiniLM),0.667,0.85,False
+R036,ar,standard,4,Hybrid 0.45 / 0.55,0.667,1.0,True
+R040,ar,budget,4,Fixed weights (old),0.0,0.478,False
+R040,ar,budget,4,Context only,0.333,0.541,False
+R040,ar,budget,4,Semantic only (TF-IDF),0.333,0.59,False
+R040,ar,budget,4,Semantic only (MiniLM),0.333,1.0,True
+R040,ar,budget,4,Hybrid 0.45 / 0.55,0.333,1.0,True
+R041,en,standard,5,Fixed weights (old),0.667,0.733,False
+R041,en,standard,5,Context only,0.667,0.756,False
+R041,en,standard,5,Semantic only (TF-IDF),1.0,1.0,True
+R041,en,standard,5,Semantic only (MiniLM),1.0,0.878,False
+R041,en,standard,5,Hybrid 0.45 / 0.55,1.0,0.834,False
+R043,en,budget,5,Fixed weights (old),0.333,0.741,False
+R043,en,budget,5,Context only,0.667,0.712,False
+R043,en,budget,5,Semantic only (TF-IDF),1.0,0.868,False
+R043,en,budget,5,Semantic only (MiniLM),1.0,0.822,False
+R043,en,budget,5,Hybrid 0.45 / 0.55,0.667,0.786,False
+R060,ar,urgent,4,Fixed weights (old),0.333,0.804,False
+R060,ar,urgent,4,Context only,0.667,0.828,False
+R060,ar,urgent,4,Semantic only (TF-IDF),0.667,1.0,True
+R060,ar,urgent,4,Semantic only (MiniLM),0.333,0.76,False
+R060,ar,urgent,4,Hybrid 0.45 / 0.55,0.333,0.76,False
+R063,en,budget,5,Fixed weights (old),0.667,0.996,True
+R063,en,budget,5,Context only,0.667,0.996,True
+R063,en,budget,5,Semantic only (TF-IDF),0.667,0.991,True
+R063,en,budget,5,Semantic only (MiniLM),0.667,0.996,True
+R063,en,budget,5,Hybrid 0.45 / 0.55,0.667,0.996,True
+R065,en,standard,5,Fixed weights (old),0.667,0.85,False
+R065,en,standard,5,Context only,0.667,0.745,False
+R065,en,standard,5,Semantic only (TF-IDF),0.667,0.988,True
+R065,en,standard,5,Semantic only (MiniLM),0.667,0.973,True
+R065,en,standard,5,Hybrid 0.45 / 0.55,0.667,1.0,True
+R074,ar,urgent,4,Fixed weights (old),0.333,0.781,False
+R074,ar,urgent,4,Context only,0.333,0.781,False
+R074,ar,urgent,4,Semantic only (TF-IDF),0.333,0.838,False
+R074,ar,urgent,4,Semantic only (MiniLM),0.333,1.0,True
+R074,ar,urgent,4,Hybrid 0.45 / 0.55,0.333,0.838,False
+R084,en,standard,4,Fixed weights (old),0.667,0.748,False
+R084,en,standard,4,Context only,0.333,0.652,False
+R084,en,standard,4,Semantic only (TF-IDF),0.667,1.0,True
+R084,en,standard,4,Semantic only (MiniLM),0.667,1.0,True
+R084,en,standard,4,Hybrid 0.45 / 0.55,0.667,1.0,True
+R092,ar,standard,4,Fixed weights (old),0.667,0.85,False
+R092,ar,standard,4,Context only,0.667,0.85,False
+R092,ar,standard,4,Semantic only (TF-IDF),0.333,0.652,False
+R092,ar,standard,4,Semantic only (MiniLM),0.667,0.85,False
+R092,ar,standard,4,Hybrid 0.45 / 0.55,0.667,0.85,False
+R098,ar,urgent,3,Fixed weights (old),0.333,1.0,True
+R098,ar,urgent,3,Context only,0.333,1.0,True
+R098,ar,urgent,3,Semantic only (TF-IDF),0.333,0.728,False
+R098,ar,urgent,3,Semantic only (MiniLM),0.333,1.0,True
+R098,ar,urgent,3,Hybrid 0.45 / 0.55,0.333,1.0,True
+R103,en,standard,4,Fixed weights (old),0.333,0.654,False
+R103,en,standard,4,Context only,0.667,0.77,False
+R103,en,standard,4,Semantic only (TF-IDF),0.667,0.973,True
+R103,en,standard,4,Semantic only (MiniLM),0.333,0.959,True
+R103,en,standard,4,Hybrid 0.45 / 0.55,0.667,0.973,True
+R108,en,urgent,3,Fixed weights (old),0.333,0.758,False
+R108,en,urgent,3,Context only,0.333,0.821,False
+R108,en,urgent,3,Semantic only (TF-IDF),0.333,1.0,True
+R108,en,urgent,3,Semantic only (MiniLM),0.333,0.821,False
+R108,en,urgent,3,Hybrid 0.45 / 0.55,0.333,0.821,False
+R118,ar,budget,4,Fixed weights (old),0.333,0.804,False
+R118,ar,budget,4,Context only,0.333,0.804,False
+R118,ar,budget,4,Semantic only (TF-IDF),0.333,0.76,False
+R118,ar,budget,4,Semantic only (MiniLM),0.333,0.931,True
+R118,ar,budget,4,Hybrid 0.45 / 0.55,0.333,0.76,False

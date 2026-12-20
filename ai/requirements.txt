@@ -1,0 +1,12 @@
+scikit-learn>=1.4
+pandas>=2.2
+pyarrow
+matplotlib
+sentence-transformers
+fastapi
+uvicorn
+# tests and notebooks
+httpx
+pytest
+nbclient
+ipykernel

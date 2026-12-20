@@ -1,0 +1,121 @@
+request_id,scenario_group,text,language,category,district,budget,urgency,source
+R001,ac-01,My AC is running but not cooling at all,en,ac,Maadi,150,urgent,simulated
+R002,ac-02,Water is dripping from the indoor unit of the air conditioner,en,ac,Heliopolis,400,urgent,simulated
+R003,ac-03,The split unit makes a loud rattling noise,en,ac,Heliopolis,200,standard,simulated
+R004,ac-04,Air conditioner won't turn on after the power cut,en,ac,Dokki,200,urgent,simulated
+R005,ac-05,Need a gas refill for my inverter AC,en,ac,Maadi,150,urgent,simulated
+R006,ac-06,AC blows warm air even on the lowest temperature,en,ac,Maadi,400,urgent,simulated
+R007,ac-07,Want to install a new 1.5 HP split air conditioner,en,ac,Heliopolis,150,urgent,simulated
+R008,ac-08,The outdoor unit of the AC keeps tripping,en,ac,Heliopolis,400,standard,simulated
+R009,ac-09,Annual service and filter cleaning for two air conditioners,en,ac,Dokki,250,standard,simulated
+R010,ac-10,Remote shows error E4 on the Carrier AC,en,ac,Heliopolis,250,standard,simulated
+R011,ac-01,التكييف شغال بس مش بيبرد خالص,ar,ac,Dokki,200,standard,simulated
+R012,ac-02,التكييف بينقط مية من الوحدة الداخلية,ar,ac,Dokki,150,standard,simulated
+R013,ac-05,عايز اشحن فريون للتكييف,ar,ac,Dokki,250,standard,simulated
+R014,ac-03,التكييف بيطلع صوت عالي ومزعج,ar,ac,Heliopolis,400,urgent,simulated
+R015,ac-04,التكييف مش راضي يشتغل,ar,ac,Maadi,400,standard,simulated
+R016,ac-07,محتاج حد يركب تكييف سبليت جديد,ar,ac,Heliopolis,300,standard,simulated
+R017,ac-06,التكييف بيطلع هوا سخن,ar,ac,Maadi,200,standard,simulated
+R018,ac-09,عايز صيانة وتنظيف فلاتر للتكييفين,ar,ac,Dokki,400,standard,simulated
+R019,ac-08,الوحدة الخارجية للتكييف بتفصل كل شوية,ar,ac,Nasr City,200,standard,simulated
+R020,ac-11,التكييف الشباك ريحته وحشة لما بيشتغل,ar,ac,Dokki,300,standard,simulated
+R021,plumbing-01,The kitchen sink is leaking under the cabinet,en,plumbing,Heliopolis,400,standard,simulated
+R022,plumbing-02,Toilet keeps running and won't stop filling,en,plumbing,Heliopolis,200,standard,simulated
+R023,plumbing-03,Bathroom drain is completely blocked,en,plumbing,Maadi,400,urgent,simulated
+R024,plumbing-04,Low water pressure in the shower,en,plumbing,Maadi,400,standard,simulated
+R025,plumbing-05,The tap in the bathroom is dripping all night,en,plumbing,Sheikh Zayed,250,urgent,simulated
+R026,plumbing-06,Water heater pipe burst and is flooding the floor,en,plumbing,New Cairo,150,urgent,simulated
+R027,plumbing-07,Need to replace the mixer in the kitchen,en,plumbing,Dokki,300,urgent,simulated
+R028,plumbing-08,Sewage smell coming from the floor drain,en,plumbing,Sheikh Zayed,200,standard,simulated
+R029,plumbing-09,Water is leaking from the ceiling below the bathroom,en,plumbing,Heliopolis,200,urgent,simulated
+R030,plumbing-10,Install a new toilet seat and flush tank,en,plumbing,Maadi,400,standard,simulated
+R031,plumbing-01,الحوض في المطبخ بيسرب مية,ar,plumbing,Nasr City,250,standard,simulated
+R032,plumbing-02,السيفون مش بيبطل يملى,ar,plumbing,Heliopolis,400,urgent,simulated
+R033,plumbing-03,البلاعة في الحمام مسدودة,ar,plumbing,Maadi,300,standard,simulated
+R034,plumbing-04,ضغط المية ضعيف في الدش,ar,plumbing,Nasr City,300,standard,simulated
+R035,plumbing-05,الحنفية بتنقط طول الليل,ar,plumbing,Dokki,200,standard,simulated
+R036,plumbing-06,ماسورة اتكسرت والمية مغرقة الأرض,ar,plumbing,Dokki,400,standard,simulated
+R037,plumbing-07,عايز اغير الخلاط بتاع المطبخ,ar,plumbing,Heliopolis,200,standard,simulated
+R038,plumbing-08,فيه ريحة مجاري طالعة من الصرف,ar,plumbing,Maadi,300,urgent,simulated
+R039,plumbing-09,فيه رشح مية في السقف تحت الحمام,ar,plumbing,Dokki,150,urgent,simulated
+R040,plumbing-10,عايز سباك يركب قاعدة حمام جديدة,ar,plumbing,Nasr City,150,standard,simulated
+R041,electrical-01,The breaker keeps tripping when I turn on the oven,en,electrical,Nasr City,300,standard,simulated
+R042,electrical-02,Half the sockets in the living room have no power,en,electrical,Nasr City,150,standard,simulated
+R043,electrical-03,A light switch sparks when I press it,en,electrical,Heliopolis,150,standard,simulated
+R044,electrical-04,Need to install a new ceiling light and chandelier,en,electrical,Nasr City,250,standard,simulated
+R045,electrical-05,Burning smell from the electrical panel,en,electrical,Maadi,250,urgent,simulated
+R046,electrical-06,The doorbell stopped working after rewiring,en,electrical,Heliopolis,150,standard,simulated
+R047,electrical-07,Need extra power outlets in the bedroom,en,electrical,Dokki,150,urgent,simulated
+R048,electrical-08,Lights flicker all the time in the hallway,en,electrical,Heliopolis,400,standard,simulated
+R049,electrical-09,Need an earth wire and a new circuit breaker box,en,electrical,Nasr City,300,urgent,simulated
+R050,electrical-10,The electricity meter trips every evening,en,electrical,New Cairo,250,urgent,simulated
+R051,electrical-01,السكينة بتفصل لما بشغل الفرن,ar,electrical,Maadi,250,urgent,simulated
+R052,electrical-02,نص البرايز في الصالة مفيهاش كهربا,ar,electrical,Nasr City,300,urgent,simulated
+R053,electrical-03,مفتاح النور بيطلع شرار,ar,electrical,New Cairo,250,urgent,simulated
+R054,electrical-04,عايز اركب نجفة وكشافات في السقف,ar,electrical,Nasr City,150,standard,simulated
+R055,electrical-05,فيه ريحة حريق طالعة من لوحة الكهربا,ar,electrical,Heliopolis,300,standard,simulated
+R056,electrical-06,الجرس بطل يشتغل,ar,electrical,Maadi,300,standard,simulated
+R057,electrical-07,محتاج برايز زيادة في أوضة النوم,ar,electrical,Maadi,400,urgent,simulated
+R058,electrical-08,النور بيرعش طول الوقت في الطرقة,ar,electrical,Maadi,400,urgent,simulated
+R059,electrical-09,عايز كهربائي يركب لوحة قواطع جديدة,ar,electrical,Maadi,200,urgent,simulated
+R060,electrical-10,العداد بيفصل كل يوم بالليل,ar,electrical,Dokki,200,urgent,simulated
+R061,appliances-01,The washing machine won't drain the water,en,appliances,Dokki,400,urgent,simulated
+R062,appliances-02,Fridge is not cold and the freezer is defrosting,en,appliances,Maadi,400,urgent,simulated
+R063,appliances-03,Dishwasher leaves dishes dirty and smells,en,appliances,Heliopolis,200,standard,simulated
+R064,appliances-04,Oven does not heat up anymore,en,appliances,Nasr City,300,urgent,simulated
+R065,appliances-05,The dryer drum doesn't spin,en,appliances,Nasr City,400,standard,simulated
+R066,appliances-06,Microwave turns on but doesn't heat food,en,appliances,Maadi,250,urgent,simulated
+R067,appliances-07,Washing machine shakes violently during spin,en,appliances,Dokki,300,standard,simulated
+R068,appliances-08,Refrigerator is making a buzzing noise,en,appliances,Heliopolis,400,standard,simulated
+R069,appliances-09,The gas cooker burner won't light,en,appliances,Nasr City,200,urgent,simulated
+R070,appliances-10,Water heater shows an error and gives no hot water,en,appliances,Nasr City,150,standard,simulated
+R071,appliances-01,الغسالة مش بتصرف المية,ar,appliances,New Cairo,400,urgent,simulated
+R072,appliances-02,التلاجة مش بتبرد والفريزر بيسيح,ar,appliances,Sheikh Zayed,300,urgent,simulated
+R073,appliances-03,غسالة الأطباق مش بتنضف كويس,ar,appliances,Heliopolis,150,standard,simulated
+R074,appliances-04,الفرن مش بيسخن خالص,ar,appliances,Heliopolis,200,urgent,simulated
+R075,appliances-05,النشافة الدرام مش بيلف,ar,appliances,Heliopolis,200,standard,simulated
+R076,appliances-06,الميكروويف شغال بس مش بيسخن الأكل,ar,appliances,Nasr City,150,urgent,simulated
+R077,appliances-07,الغسالة بتتهز جامد وهي بتعصر,ar,appliances,Dokki,400,standard,simulated
+R078,appliances-08,التلاجة بتطلع صوت زن,ar,appliances,Heliopolis,150,standard,simulated
+R079,appliances-09,عين البوتاجاز مش بتولع,ar,appliances,Nasr City,300,standard,simulated
+R080,appliances-10,السخان مش بيطلع مية سخنة,ar,appliances,Dokki,200,urgent,simulated
+R081,carpentry-01,The wardrobe door came off its hinge,en,carpentry,Nasr City,300,standard,simulated
+R082,carpentry-02,Kitchen cabinet drawer is broken,en,carpentry,Maadi,150,urgent,simulated
+R083,carpentry-03,Need to fix a squeaky wooden door that won't close,en,carpentry,Maadi,200,standard,simulated
+R084,carpentry-04,Assemble a new IKEA bed and wardrobe,en,carpentry,Maadi,400,standard,simulated
+R085,carpentry-05,The wooden floor boards are lifting,en,carpentry,Heliopolis,200,standard,simulated
+R086,carpentry-06,Need custom shelves built in the study,en,carpentry,Heliopolis,400,urgent,simulated
+R087,carpentry-07,Bedroom door lock is jammed and the frame is cracked,en,carpentry,Nasr City,200,urgent,simulated
+R088,carpentry-08,Repair a wobbly dining table leg,en,carpentry,Heliopolis,200,standard,simulated
+R089,carpentry-09,Install a new wooden front door,en,carpentry,Nasr City,200,standard,simulated
+R090,carpentry-10,Kitchen cupboards need new handles and hinges,en,carpentry,New Cairo,300,standard,simulated
+R091,carpentry-01,ضلفة الدولاب وقعت من المفصلة,ar,carpentry,Maadi,250,standard,simulated
+R092,carpentry-02,درج المطبخ مكسور,ar,carpentry,Nasr City,300,standard,simulated
+R093,carpentry-03,الباب الخشب بيزيق ومش بيقفل,ar,carpentry,Heliopolis,400,standard,simulated
+R094,carpentry-04,عايز نجار يركب سرير ودولاب جداد,ar,carpentry,Dokki,300,standard,simulated
+R095,carpentry-05,الباركيه بدأ يطلع لفوق,ar,carpentry,Dokki,150,standard,simulated
+R096,carpentry-06,عايز ارفف خشب في المكتب,ar,carpentry,Heliopolis,300,standard,simulated
+R097,carpentry-07,كالون باب الأوضة معلق والحلق مشروخ,ar,carpentry,New Cairo,250,urgent,simulated
+R098,carpentry-08,رجل الترابيزة بتتهز,ar,carpentry,Dokki,200,urgent,simulated
+R099,carpentry-09,عايز اركب باب شقة خشب جديد,ar,carpentry,Nasr City,250,urgent,simulated
+R100,carpentry-10,دواليب المطبخ محتاجة مقابض ومفصلات جديدة,ar,carpentry,New Cairo,200,standard,simulated
+R101,painting-01,Repaint the living room and the hallway,en,painting,Maadi,250,standard,simulated
+R102,painting-02,The walls have damp stains and the paint is peeling,en,painting,Heliopolis,300,standard,simulated
+R103,painting-03,Need a painter for a 3 bedroom apartment,en,painting,Dokki,300,standard,simulated
+R104,painting-04,Paint the balcony railings,en,painting,Heliopolis,300,standard,simulated
+R105,painting-05,Cracks in the wall need filling before painting,en,painting,Nasr City,250,standard,simulated
+R106,painting-06,Want a new colour for the kids bedroom,en,painting,New Cairo,300,standard,simulated
+R107,painting-07,Ceiling paint is flaking in the bathroom,en,painting,New Cairo,200,standard,simulated
+R108,painting-08,Need wallpaper removed and walls painted,en,painting,Dokki,250,urgent,simulated
+R109,painting-09,Touch up paint after moving the furniture,en,painting,Nasr City,400,standard,simulated
+R110,painting-10,Waterproof paint for the roof,en,painting,Maadi,300,urgent,simulated
+R111,painting-01,عايز ادهن الصالة والطرقة,ar,painting,Maadi,300,standard,simulated
+R112,painting-02,الحيطان فيها رطوبة والدهان بيقشر,ar,painting,Nasr City,150,urgent,simulated
+R113,painting-03,محتاج نقاش لشقة تلات أوض,ar,painting,Maadi,400,urgent,simulated
+R114,painting-04,عايز ادهن سور البلكونة,ar,painting,Dokki,400,standard,simulated
+R115,painting-05,فيه شروخ في الحيطة محتاجة معجون قبل الدهان,ar,painting,Nasr City,250,standard,simulated
+R116,painting-06,عايز لون جديد لأوضة الأولاد,ar,painting,Nasr City,150,urgent,simulated
+R117,painting-07,دهان السقف بيقع في الحمام,ar,painting,Maadi,200,urgent,simulated
+R118,painting-08,عايز اشيل ورق الحايط وادهن,ar,painting,Maadi,200,standard,simulated
+R119,painting-09,محتاج تشطيب دهان بعد نقل العفش,ar,painting,Heliopolis,150,urgent,simulated
+R120,painting-10,عايز دهان عازل للسطح,ar,painting,New Cairo,150,standard,simulated
