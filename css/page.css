@@ -57,7 +57,7 @@ button { font-family: inherit; }
 .logo {
   width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
   background: var(--accent); color: var(--accent-ink);
-  font: 700 17px/1.7 var(--ar); padding-top: 3px;
+  font: 700 13px/1.7 var(--ar); padding-top: 2px;
 }
 .brandtx { display: flex; flex-direction: column; line-height: 1.2; }
 .brandtx b { font: 700 20px var(--display); letter-spacing: -0.01em; }
