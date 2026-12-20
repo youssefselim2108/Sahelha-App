@@ -26,8 +26,8 @@
   var CHECK = {
     customer: [
       ['c_auth', 'Sign in, or create a customer account'],
-      ['c_ai', 'Describe a problem and get the AI suggestion'],
-      ['c_compare', 'Compare ranked technicians and open a profile'],
+      ['c_ai', 'Describe a problem in Arabic or English and get the AI suggestion'],
+      ['c_compare', 'Compare the top three and the reasons, then open a profile'],
       ['c_book', 'Pick a time and confirm the booking'],
       ['c_quote', 'Approve the technician\'s quotation'],
       ['c_pay', 'Check the before and after photos and pay in cash'],
@@ -109,12 +109,18 @@
     var who = acct ? 'Signed in as <b>' + esc(acct.name) + '</b> · ' + ROLE[v] : 'Not signed in · <b>' + ROLE[v] + ' view</b>';
     var bell = acct ? '<button class="sb-bell" data-act="openAlerts" aria-label="Notifications, ' + U.alerts.unread + ' unread">' + SH.icon('bell', 16) +
       (U.alerts.unread ? '<span class="badge">' + U.alerts.unread + '</span>' : '') + '</button>' : '<span class="sb-role">' + ROLE[v] + ' app</span>';
-    var phone = '<section class="phonecol" aria-label="Phone preview"><div class="who"><span>' + who + '</span></div>' +
-      (S.apiErr ? '<p class="err" role="alert">' + esc(S.apiErr) + '</p>' : '') +
-      '<div class="phone"><div class="phone-in"><div class="sb"><span class="sb-time">' + clock(new Date()) + '</span>' + bell + '</div>' +
-      '<div class="app">' + screenHtml() + '</div></div></div></section>';
+    var err = S.apiErr ? '<p class="err" role="alert">' + esc(S.apiErr) + '</p>' : '';
+    var phone = v === 'admin'
+      // the admin works in a desktop browser, so show a browser window instead of a phone
+      ? '<section class="webcol" aria-label="Admin website preview"><div class="who"><span>' + who + '</span></div>' + err +
+        '<div class="browser"><div class="bbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+        '<span class="url">' + SH.icon('shield', 13) + ' admin.sahelha.app</span>' + (acct ? bell : '') + '</div>' +
+        '<div class="app web' + (U.me && ['home', 'jobs', 'account'].indexOf(U.screen) >= 0 ? '' : ' narrow') + '">' + screenHtml() + '</div></div></section>'
+      : '<section class="phonecol" aria-label="Phone preview"><div class="who"><span>' + who + '</span></div>' + err +
+        '<div class="phone"><div class="phone-in"><div class="sb"><span class="sb-time">' + clock(new Date()) + '</span>' + bell + '</div>' +
+        '<div class="app">' + screenHtml() + '</div></div></div></section>';
 
-    return '<div class="page">' + top + '<main class="stage">' + intro + check + phone + '</main>' +
+    return '<div class="page">' + top + '<main class="stage' + (v === 'admin' ? ' web' : '') + '">' + intro + check + phone + '</main>' +
       '<footer class="pagefoot">Sahelha graduation project, ESLSCA University. Technicians, prices and scores are seeded demo data.</footer></div>';
   }
 
@@ -130,7 +136,7 @@
     var changed = sig !== lastSig;
     lastSig = sig;
     if (changed) {
-      var b = root.querySelector('.phone .body');
+      var b = root.querySelector('.app .body');
       if (b) b.scrollTop = 0;
     }
     var cb = root.querySelector('.chatbody');

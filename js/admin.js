@@ -1,57 +1,65 @@
-/* Admin app: verification queue with the technician's ID photos (FR-VER) and a job monitor (FR-ADM). */
+/* Admin website (desktop, not a phone app): verification queue with the technician's ID photos (FR-VER) and a job monitor (FR-ADM). */
 (function (SH) {
   var D = SH.data, J = SH.jobs, esc = SH.esc, A = SH.act, SA = SH.screens.admin;
 
   function U() { return SH.U('admin'); }
-  function tabs(active) {
-    return SH.tabbar([
-      { id: 'home', label: 'Verify', icon: 'shield', act: 'adTab', arg: 'home' },
-      { id: 'jobs', label: 'Jobs', icon: 'briefcase', act: 'adTab', arg: 'jobs' },
-      { id: 'account', label: 'Account', icon: 'user', act: 'adTab', arg: 'account' }
-    ], active);
+
+  // The admin uses a desktop website, not the phone app: sidebar navigation + a wide content area.
+  var NAV = [['home', 'Verification', 'shield'], ['jobs', 'All jobs', 'briefcase'], ['account', 'Account', 'user']];
+  function shell(active, title, sub, body) {
+    var a = SH.acct('admin') || {};
+    var nav = NAV.map(function (n) {
+      return '<button class="wnav' + (n[0] === active ? ' on' : '') + '" data-act="adTab" data-arg="' + n[0] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' +
+        SH.icon(n[2], 18) + '<span>' + n[1] + '</span>' + (n[0] === 'home' && U().stats && U().stats.pending ? '<em>' + U().stats.pending + '</em>' : '') + '</button>';
+    }).join('');
+    return SH.scr('a-' + active, '<div class="wshell"><aside class="wside"><div class="wbrand"><span class="logo" aria-hidden="true">سهّلها</span><div><b>Sahelha</b><small>Admin dashboard</small></div></div>' +
+      '<nav aria-label="Admin sections">' + nav + '</nav>' +
+      '<div class="wme"><span class="avatar" style="background:#2F5FA8">' + esc(SH.initials(a.name || 'Admin')) + '</span><div><b>' + esc(a.name || 'Admin') + '</b><small>Administrator</small></div></div></aside>' +
+      '<div class="wmain"><header class="whead"><h1>' + esc(title) + '</h1><p>' + esc(sub) + '</p></header>' +
+      '<div class="body wbody">' + SH.flashHtml() + body + '</div></div></div>');
   }
 
   SA.home = function () {
     var u = U(), s = u.stats || {};
-    var h = '<div class="body">' + SH.flashHtml() +
-      '<div class="stats"><div><b>' + (s.customers == null ? '–' : s.customers) + '</b><small>Customers</small></div><div><b>' + (s.technicians == null ? '–' : s.technicians) + '</b><small>Verified</small></div>' +
-      '<div><b>' + (s.pending == null ? '–' : s.pending) + '</b><small>Waiting</small></div></div>' +
-      '<h3 class="sec">Verification queue</h3>';
+    var n = function (v) { return v == null ? '–' : v; };
+    var h = '<div class="wstats"><div><small>Customers</small><b>' + n(s.customers) + '</b></div><div><small>Verified technicians</small><b>' + n(s.technicians) + '</b></div>' +
+      '<div class="' + (s.pending ? 'warn' : '') + '"><small>Waiting for verification</small><b>' + n(s.pending) + '</b></div></div>' +
+      '<h2 class="wsec">Verification queue</h2>';
     if (!u.queue.length) {
       h += '<div class="card emptycard"><div class="bigicon sm">' + SH.icon('check', 30) + '</div><b>Nobody is waiting</b><p>New technician accounts appear here until you approve or reject them.</p></div>';
     }
     h += u.queue.map(function (t) {
       var docs = u.docs[t._id];
-      return '<article class="card"><div class="tc-top">' + SH.avatar(SH.techCard(t)) + '<div class="tc-id"><h3>' + esc(t.name) + '</h3>' +
-        '<p>' + esc(t.trades.map(D.tradeLabel).join(', ')) + ' · ' + t.years + ' years · ' + esc(SH.egp(t.diagnosticFee)) + '</p></div></div>' +
-        '<p class="plain">' + esc(SH.fmtPhone(t.user && t.user.phone)) + (t.areas && t.areas.length ? ' · ' + esc(t.areas.join(', ')) : '') + ' · joined ' + esc(SH.ago(t.createdAt)) + '</p>' +
-        (!t.hasDocuments ? SH.note('warn', 'No ID photos yet. You can approve once they arrive.', 'id')
-          : docs ? '<div class="docpair"><img src="' + esc(docs.front) + '" alt="National ID front of ' + esc(t.name) + '"><img src="' + esc(docs.back) + '" alt="National ID back of ' + esc(t.name) + '"></div>'
-          : SH.btn('Show ID photos', 'adDocs', { kind: 'soft', sm: true, arg: t._id })) +
-        '<div class="row2">' + SH.btn('Reject', 'adVerify', { kind: 'ghost', sm: true, arg: t._id + ':0' }) +
-        SH.btn('Approve', 'adVerify', { sm: true, arg: t._id + ':1', disabled: !t.hasDocuments }) + '</div></article>';
-    }).join('') + '</div>';
-    return SH.scr('a-home', SH.hdr('Verification') + h + tabs('home'));
+      return '<article class="card wtech"><div class="wtech-who">' + SH.avatar(SH.techCard(t)) + '<div><h3>' + esc(t.name) + '</h3>' +
+        '<p>' + esc(t.trades.map(D.tradeLabel).join(', ')) + ' · ' + t.years + ' years · fee ' + esc(SH.egp(t.diagnosticFee)) + '</p>' +
+        '<p class="plain">' + esc(SH.fmtPhone(t.user && t.user.phone)) + (t.areas && t.areas.length ? ' · ' + esc(t.areas.join(', ')) : '') + ' · joined ' + esc(SH.ago(t.createdAt)) + '</p></div></div>' +
+        '<div class="wtech-docs">' + (!t.hasDocuments ? SH.note('warn', 'No ID photos yet. You can approve once they arrive.', 'id')
+          : docs ? '<div class="docpair"><figure><img src="' + esc(docs.front) + '" alt="National ID front of ' + esc(t.name) + '"><figcaption>ID front</figcaption></figure>' +
+            '<figure><img src="' + esc(docs.back) + '" alt="National ID back of ' + esc(t.name) + '"><figcaption>ID back</figcaption></figure></div>'
+          : SH.btn('Show ID photos', 'adDocs', { kind: 'soft', sm: true, arg: t._id })) + '</div>' +
+        '<div class="wtech-act">' + SH.btn('Approve', 'adVerify', { sm: true, arg: t._id + ':1', disabled: !t.hasDocuments }) +
+        SH.btn('Reject', 'adVerify', { kind: 'ghost', sm: true, arg: t._id + ':0' }) + '</div></article>';
+    }).join('');
+    return shell('home', 'Verification', 'Check each new technician\'s ID before customers can book them.', h);
   };
 
   SA.jobs = function () {
     var rows = U().jobs.map(J.view);
-    var h = '<div class="body"><p class="lede">' + rows.length + ' booking' + (rows.length === 1 ? '' : 's') + ', newest first.</p>';
-    h += rows.length ? '<ul class="hlist">' + rows.map(function (j) {
-      return '<li class="hitem"><div class="hrow"><b>' + esc(j.title) + '</b><span class="pillst ' + SH.pill(j.status) + '">' + esc(SH.statusWord(j.status)) + '</span></div>' +
-        '<p>' + esc(j.customerName) + ' → ' + esc(j.tech.name) + ' · ' + esc(j.slot.label) + '</p><div class="tags">' +
-        (j.quote ? '<span class="tag">Quote v' + j.quote.ver + ' ' + esc(SH.egp(j.quote.total)) + ' · ' + j.quote.status + '</span>' : '') +
-        (j.paid ? '<span class="tag okt">' + esc(j.invoiceNo) + '</span>' : '') +
-        (j.review ? '<span class="tag">' + j.review.stars + '/5' + (j.review.comment ? ': ' + esc(j.review.comment) : '') + '</span>' : '') + '</div></li>';
-    }).join('') + '</ul>' : '<p class="plain">No bookings yet.</p>';
-    return SH.scr('a-jobs', SH.hdr('All jobs') + h + '</div>' + tabs('jobs'));
+    var h = rows.length ? '<div class="card wtable-wrap"><table class="wtable"><thead><tr><th>Service</th><th>Customer</th><th>Technician</th><th>When</th><th>Status</th><th>Quote</th><th>Invoice</th><th>Review</th></tr></thead><tbody>' +
+      rows.map(function (j) {
+        return '<tr><td><b>' + esc(j.title) + '</b></td><td>' + esc(j.customerName) + '</td><td>' + esc(j.tech.name) + '</td><td>' + esc(j.slot.label) + '</td>' +
+          '<td><span class="pillst ' + SH.pill(j.status) + '">' + esc(SH.statusWord(j.status)) + '</span></td>' +
+          '<td>' + (j.quote ? 'v' + j.quote.ver + ' · ' + esc(SH.egp(j.quote.total)) + ' · ' + esc(j.quote.status) : '–') + '</td>' +
+          '<td>' + (j.paid ? esc(j.invoiceNo) : '–') + '</td><td>' + (j.review ? j.review.stars + '/5' : '–') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<div class="card emptycard"><b>No bookings yet</b><p>Bookings show up here as soon as a customer books.</p></div>';
+    return shell('jobs', 'All jobs', rows.length + ' booking' + (rows.length === 1 ? '' : 's') + ', newest first.', h);
   };
 
   SA.account = function () {
     var a = SH.acct('admin');
-    var h = '<div class="body"><div class="acc-top"><span class="avatar lg" style="background:#2F5FA8">' + esc(SH.initials(a.name)) + '</span><div><h2>' + esc(a.name) + '</h2><p>' + esc(SH.fmtPhone(a.phone)) + '</p></div></div>' +
+    var h = '<div class="card wacct"><div class="acc-top"><span class="avatar lg" style="background:#2F5FA8">' + esc(SH.initials(a.name)) + '</span><div><h2>' + esc(a.name) + '</h2><p>' + esc(SH.fmtPhone(a.phone)) + '</p></div></div>' +
       '<ul class="rows"><li><span>Account type</span><b>Admin</b></li></ul>' + SH.btn('Sign out', 'signOut', { kind: 'ghost', icon: 'logout' }) + '</div>';
-    return SH.scr('a-account', SH.hdr('Account') + h + tabs('account'));
+    return shell('account', 'Account', 'Your admin account.', h);
   };
 
   A.adTab = function (tab) { U().tab = tab; SH.go(tab); return SH.sync('admin'); };
