@@ -428,3 +428,11 @@
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .idtile .idtx { flex: 1; min-width: 0; }
 .idtile .filebtn { width: auto; min-width: 84px; }
+
+/* why a technician is recommended */
+.why { gap: 4px; font-size: 14px; }
+.why .warn { color: var(--amber-ink); }
+.why .warn svg { color: var(--amber-ink); }
+.how .field { margin-top: 12px; }
+.tunebtn { display: flex; justify-content: space-between; width: 100%; padding: 0; border: 0; background: none; color: var(--text); font: 600 14px var(--body); cursor: pointer; }
+.tunebtn span { color: var(--accent); }

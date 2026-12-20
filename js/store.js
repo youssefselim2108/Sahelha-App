@@ -28,7 +28,7 @@
       f: {
         phone: DEMO_PHONE[role], password: SH.DEMO_PASSWORD,
         name: '', sPhone: '', sPassword: '',
-        area: 'Maadi', trade: 'ac', years: 3, fee: 150, areas: ['Maadi']
+        area: 'Maadi', trade: 'ac', skills: '', years: 3, fee: 150, areas: ['Maadi']
       },
       bookings: [], alerts: { items: [], unread: 0 }, history: null,
       tech: null,             /* technician: own profile; customer: the profile being viewed */

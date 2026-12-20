@@ -49,6 +49,15 @@
   };
 
   /* ------------------------------------------------------------- request */
+  // Urgency and budget: asked on the request, and adjustable on the results to see the ranking change
+  function needs() {
+    var r = U().req;
+    return '<div class="field"><span class="lbl">When do you need it?</span><div class="chips">' +
+      SH.chip('Any day this week', 'setUrgency', 'standard', r.urgency === 'standard') + SH.chip('Today, it is urgent', 'setUrgency', 'urgent', r.urgency === 'urgent') + '</div></div>' +
+      '<div class="field"><span class="lbl">Budget for the diagnostic visit (EGP)</span><div class="chips">' + D.BUDGETS.map(function (b) {
+        return SH.chip(b ? String(b) : 'No limit', 'setBudget', b, r.budget === b);
+      }).join('') + '</div></div>';
+  }
   SC.request = function () {
     var r = U().req;
     var h = '<div class="body">' +
@@ -56,42 +65,51 @@
         return SH.chip(t.short, 'setCat', t.id, r.cat === t.id);
       }).join('') + '</div></div>' +
       '<div class="field"><label for="descr">What is wrong?</label>' +
-      '<textarea id="descr" class="input area" rows="4" maxlength="1000" data-in="req.descr" data-live="1" placeholder="Describe the problem in your own words, in Arabic or English">' + esc(r.descr) + '</textarea></div>' +
+      '<textarea id="descr" dir="auto" class="input area" rows="4" maxlength="1000" data-in="req.descr" data-live="1" placeholder="Describe the problem in your own words, in Arabic or English">' + esc(r.descr) + '</textarea></div>' +
       '<div class="chips">' + (D.PROBLEMS[r.cat] || []).map(function (p, i) { return SH.chip(p.replace(/\.$/, ''), 'setProb', i, r.descr === p); }).join('') + '</div>';
     if (r.ai && r.ai.category) {
       var same = r.ai.category === r.cat;
-      h += '<div class="ai"><div class="ai-h">' + SH.icon('sparkle', 20) + '<b>AI suggestion</b><span class="tag">' + (r.ai.confidence == null ? 'AI' : Math.round(r.ai.confidence * 100) + '% sure') + '</span></div>' +
+      h += '<div class="ai"><div class="ai-h">' + SH.icon('sparkle', 20) + '<b>AI suggestion</b></div>' +
         '<p class="plain">This sounds like <b>' + esc(D.tradeLabel(r.ai.category)) + '</b>.</p>' +
         (same ? SH.note('ok', 'Category set. You can still change it above.', 'check') : SH.btn('Use ' + D.tradeLabel(r.ai.category), 'setCat', { kind: 'soft', sm: true, arg: r.ai.category })) + '</div>';
     } else if (r.ai) {
-      h += SH.note('info', 'The AI could not tell the service from this description. Choose it above yourself.', 'sparkle');
+      h += r.ai.options && r.ai.options.length
+        ? '<div class="ai"><div class="ai-h">' + SH.icon('sparkle', 20) + '<b>Which one is it?</b></div><p class="plain">The description could fit more than one service. Choose one, or add a few more words.</p>' +
+          '<div class="chips">' + r.ai.options.map(function (c) { return SH.chip(D.tradeLabel(c), 'setCat', c, r.cat === c); }).join('') + '</div></div>'
+        : SH.note('info', (r.ai.available ? 'The AI could not tell the service from this description.' : 'AI suggestions are not available right now.') + ' Choose the service above yourself.', 'sparkle');
     } else {
       h += SH.btn('Suggest the service from my description', 'runAI', { kind: 'soft', icon: 'sparkle' });
     }
-    h += (r.err ? '<p class="err" role="alert">' + esc(r.err) + '</p>' : '') + '</div>';
+    h += needs() + (r.err ? '<p class="err" role="alert">' + esc(r.err) + '</p>' : '') + '</div>';
     return SH.scr('request', SH.hdr('New request', 'cTab', 'home') + h + SH.foot(SH.btn('Find technicians', 'findTechs')));
   };
 
   /* --------------------------------------------------------------- match */
-  var SORTS = [['best', 'Best match'], ['nearest', 'Closest'], ['rating', 'Top rated'], ['cheapest', 'Lowest price']];
+  var SORTS = [['best', 'Top 3'], ['nearest', 'Closest'], ['rating', 'Top rated'], ['cheapest', 'Lowest price']];
   SC.match = function () {
     var r = U().req, rows = r.cands || [];
-    var h = '<div class="body"><p class="lede">' + rows.length + ' verified ' + esc(D.tradeLabel(r.cat).toLowerCase()) + ' technician' + (rows.length === 1 ? '' : 's') + ' near ' + esc(me().area || 'Maadi') + '</p>' +
-      '<div class="chips grid4">' + SORTS.map(function (s) { return SH.chip(s[1], 'setSort', s[0], r.sort === s[0]); }).join('') + '</div>';
+    var best = r.sort === 'best';
+    var h = '<div class="body"><p class="lede">' + (best && rows.length > 1 ? 'Top ' : '') + rows.length + ' verified ' + esc(D.tradeLabel(r.cat).toLowerCase()) + ' technician' + (rows.length === 1 ? '' : 's') + ' near ' + esc(me().area || 'Maadi') + '</p>' +
+      '<div class="chips grid4">' + SORTS.map(function (s) { return SH.chip(s[1], 'setSort', s[0], r.sort === s[0]); }).join('') + '</div>' +
+      (best ? '<div class="how"><button class="tunebtn" data-act="tune" aria-expanded="' + !!r.tune + '">' + (r.urgency === 'urgent' ? 'Urgent, today' : 'Any day this week') + ' · ' + (r.budget ? 'up to ' + esc(SH.egp(r.budget)) : 'no budget limit') + '<span>' + (r.tune ? 'Close' : 'Change') + '</span></button>' + (r.tune ? needs() : '') + '</div>' : '') +
+      (best && r.method === 'fixed' ? SH.note('info', 'Smart matching is not available right now. This is the standard ranking.', 'sparkle') : '');
     if (!rows.length) {
       h += '<div class="card emptycard"><div class="bigicon sm">' + SH.icon('search', 30) + '</div><b>No technician found</b><p>' + esc(r.msg || 'Try another service or area.') + '</p></div>';
     }
     h += '<div class="tlist">' + rows.map(function (c, i) {
-      var t = SH.techCard(c), top = i === 0 && r.sort === 'best';
+      var t = SH.techCard(c), top = i === 0 && best;
       return '<article class="tcard' + (top ? ' top' : '') + '">' +
         '<div class="tc-top">' + SH.avatar(t) + '<div class="tc-id"><h3>' + esc(c.name) + ' <span class="vb" title="Verified">' + SH.icon('shield', 16) + '</span></h3>' +
         '<p>' + (c.avgRating == null ? '<span class="tag new">New</span> ' : SH.icon('star', 14, 'staric') + ' <b>' + c.avgRating.toFixed(1) + '</b> (' + c.completedJobs + ' jobs) · ') + c.distanceKm.toFixed(1) + ' km away</p></div>' +
-        '<div class="mpct"><strong>' + c.matchScore + '%</strong> match</div></div>' +
+        '<div class="mpct"><strong>' + c.matchScore + '</strong>/100 match</div></div>' +
         '<div class="tc-meta">' + (top ? '<span class="tag best">Best match</span>' : '') +
         (c.reliability == null ? '<span class="tag new">New</span>' : '<span class="tag">Reliability ' + c.reliability + '</span>') +
-        '<span class="tag">Diagnostic ' + esc(SH.egp(c.diagnosticFee)) + '</span></div>' +
+        '<span class="tag">Diagnostic ' + esc(SH.egp(c.diagnosticFee)) + '</span><span class="tag">' + D.availability(c.availableInDays) + '</span></div>' +
+        '<p class="plain">' + esc((c.skills || []).join(', ')) + '</p>' +
+        (c.reasons ? '<ul class="plainlist why">' + c.reasons.map(function (x) { return '<li>' + SH.icon('check', 16) + esc(x) + '</li>'; }).join('') +
+          c.warnings.map(function (x) { return '<li class="warn">' + SH.icon('bell', 16) + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
         SH.btn('View profile', 'viewTech', { kind: 'soft', sm: true, arg: c.id }) + '</article>';
-    }).join('') + '</div></div>';
+    }).join('') + '</div>' + (best && rows.length ? '<p class="hint">The match score compares technicians for this request. It is not a promise about the repair.</p>' : '') + '</div>';
     return SH.scr('match', SH.hdr('Technicians nearby', 'cGo', 'request') + h + '</div>');
   };
 
@@ -112,6 +130,8 @@
       '<div class="stats"><div><b>' + p.completedJobs + '</b><small>Jobs</small></div><div><b>' + (p.avgRating == null ? '–' : p.avgRating.toFixed(1)) + '</b><small>Rating</small></div>' +
       '<div><b>' + (p.completedJobs ? Math.round(inp.onTime) + '%' : '–') + '</b><small>On time</small></div><div><b>' + (p.completedJobs < 5 ? '–' : Math.round(inp.repeatCustomers) + '%') + '</b><small>Repeat</small></div></div>' +
       '<h3 class="sec">Diagnostic fee</h3><p class="plain">' + esc(SH.egp(p.diagnosticFee)) + ' for the visit and diagnosis. Repairs are quoted separately and need your approval.</p>' +
+      (p.skills.length ? '<h3 class="sec">Skills</h3><div class="chips">' + p.skills.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+      '<h3 class="sec">Availability</h3><p class="plain">' + D.availability(p.availableInDays) + '</p>' +
       (p.areas.length ? '<h3 class="sec">Areas</h3><div class="chips">' + p.areas.map(function (a) { return '<span class="tag">' + esc(a) + '</span>'; }).join('') + '</div>' : '') +
       '<h3 class="sec">Recent reviews</h3>' + SH.reviewList(p.reviews) +
       '<details class="how"><summary>How the score is calculated</summary><ul class="plainlist">' + WEIGHTS.map(function (w) { return '<li><span>' + w[0] + '</span><b>' + w[1] + '%</b></li>'; }).join('') + '</ul></details>' +
@@ -120,8 +140,8 @@
   };
 
   /* ---------------------------------------------------------------- book */
-  function slotPicker(sel, act) {
-    return '<div class="slots" role="radiogroup" aria-label="Appointment time">' + D.slotsFor(new Date()).map(function (s, i) {
+  function slotPicker(sel, act, firstDay) {
+    return '<div class="slots" role="radiogroup" aria-label="Appointment time">' + D.slotsFor(new Date(), firstDay).map(function (s, i) {
       var on = sel === i;
       return '<button class="slot' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-act="' + act + '" data-arg="' + i + '"><b>' + esc(s.label) + '</b><small>' + esc(s.sub) + '</small></button>';
     }).join('') + '</div>';
@@ -131,7 +151,7 @@
     var h = '<div class="body">' +
       '<div class="card techrow">' + SH.avatar(t) + '<div><b>' + esc(p.name) + '</b><small>' + esc(D.tradeLabel(r.cat)) + ' · ' + esc(me().area || 'Maadi') + '</small></div></div>' +
       (r.requestId ? '<h3 class="sec">Time</h3><p class="plain">Same request as before: <b>' + esc(D.slotInfo(r.at).label) + '</b> (' + esc(D.slotInfo(r.at).sub) + ').</p>'
-        : '<h3 class="sec">Choose a time</h3>' + slotPicker(r.slot, 'setSlot')) +
+        : '<h3 class="sec">Choose a time</h3>' + slotPicker(r.slot, 'setSlot', p.availableInDays)) +
       '<h3 class="sec">No surprise charges</h3><ul class="plainlist ticks">' +
       '<li>' + SH.icon('check', 16) + 'The diagnostic fee is ' + esc(SH.egp(p.diagnosticFee)) + ', shown before you book.</li>' +
       '<li>' + SH.icon('check', 16) + 'Any repair needs your approval in a quotation first.</li>' +
@@ -197,7 +217,7 @@
     var j = job(), u = U();
     if (!j || !J.canMove(j)) return SC.track();
     var h = '<div class="body"><p class="lede">Now booked for <b>' + esc(j.slot.label) + '</b> (' + esc(j.slot.sub) + '). Pick a new time. ' + esc(j.tech.first) + ' is told right away.</p>' +
-      slotPicker(u.newSlot, 'setNewSlot') + '</div>';
+      slotPicker(u.newSlot, 'setNewSlot', j.raw.technician.availableInDays) + '</div>';
     return SH.scr('resched', SH.hdr('Change the time', 'cGo', 'track') + h + SH.foot(SH.btn('Save new time', 'saveResched', { disabled: u.newSlot == null })));
   };
 
@@ -334,7 +354,7 @@
   A.openJob = function (id) { J.open(id, 'customer'); U().tab = 'bookings'; SH.go('track'); return SH.sync('customer'); };
 
   function newReq(cat) {
-    return { cat: cat, descr: '', ai: null, cands: null, sort: 'best', slot: 0, techId: null, err: '' };
+    return { cat: cat, descr: '', ai: null, cands: null, sort: 'best', urgency: 'standard', budget: 0, slot: 0, techId: null, err: '' };
   }
   A.startCat = function (cat) { U().req = newReq(cat); SH.go('request'); };
   A.setCat = function (cat) { var r = U().req; r.cat = cat; r.err = ''; };
@@ -357,11 +377,19 @@
     // technicians who already declined this request are not offered again
     var declined = (U().bookings || []).filter(function (b) { return r.requestId && b.request._id === r.requestId && b.status === 'Declined'; })
       .map(function (b) { return b.technician._id; });
-    return api('GET', '/matches?category=' + encodeURIComponent(r.cat) + '&lat=' + at.lat + '&lng=' + at.lng + '&sort=' + r.sort).then(function (m) {
+    var ask = r.sort === 'best'
+      ? api('POST', '/matches/recommend', { category: r.cat, lat: at.lat, lng: at.lng, text: r.descr.trim(), urgency: r.urgency, budget: r.budget || undefined, exclude: declined })
+      : api('GET', '/matches?category=' + encodeURIComponent(r.cat) + '&lat=' + at.lat + '&lng=' + at.lng + '&sort=' + r.sort + '&urgency=' + r.urgency);
+    return ask.then(function (m) {
       r.cands = m.candidates.filter(function (c) { return declined.indexOf(c.id) < 0; });
+      r.method = m.method; r.context = m.context;
       r.msg = r.cands.length ? m.message : declined.length ? 'Nobody else is free for this request. Try another time or service.' : m.message;
     });
   }
+  function retune() { if (U().screen === 'match') return loadMatches(); }
+  A.setUrgency = function (v) { U().req.urgency = v; return retune(); };
+  A.setBudget = function (v) { U().req.budget = Number(v); return retune(); };
+  A.tune = function () { var r = U().req; r.tune = !r.tune; };
   A.findTechs = function () {
     var r = U().req;
     if (r.descr.trim().length < 5) { r.err = 'Describe the problem in a few words first.'; return; }
@@ -370,7 +398,9 @@
   };
   A.setSort = function (k) { U().req.sort = k; SH.mark('c_compare'); return loadMatches(); };
   A.viewTech = function (id) {
-    var u = U(); u.req.techId = id; u.tech = null; SH.mark('c_compare'); SH.go('profile');
+    var u = U(), r = u.req, i = (r.cands || []).map(function (c) { return c.id; }).indexOf(id);
+    r.shown = r.sort === 'best' && i >= 0 ? { position: i + 1, score: r.cands[i].matchScore, context: r.context, method: r.method } : undefined;
+    r.slot = 0; r.techId = id; u.tech = null; SH.mark('c_compare'); SH.go('profile');
     return api('GET', '/technicians/' + id).then(function (p) { u.tech = p; });
   };
   A.setSlot = function (i) { U().req.slot = Number(i); };
@@ -378,14 +408,14 @@
   // FR-REQ + FR-BOK: save the request with the chosen time, then book the technician for it
   A.confirmBooking = function () {
     var u = U(), r = u.req, at = D.AREA_POINTS[me().area] || D.AREA_POINTS.Maadi;
-    var slot = D.slotsFor(new Date())[r.slot];
-    var body = { category: r.cat, description: r.descr.trim(), lat: at.lat, lng: at.lng, slot: slot.at.toISOString(),
-      ai: r.ai && r.ai.category ? { category: r.ai.category, confidence: r.ai.confidence } : undefined };
+    var slot = D.slotsFor(new Date(), u.tech.availableInDays)[r.slot];
+    var body = { category: r.cat, description: r.descr.trim(), lat: at.lat, lng: at.lng, slot: slot.at.toISOString(), urgency: r.urgency, budget: r.budget || undefined,
+      ai: r.ai && r.ai.category ? { category: r.ai.category } : undefined };
     // after a decline the same request goes to the next technician; otherwise save a new one first
     var saved = r.requestId ? Promise.resolve({ _id: r.requestId, slot: r.at }) : api('POST', '/requests', body);
     return saved.then(function (req) {
       r.requestId = req._id; r.at = req.slot;
-      return api('POST', '/bookings', { requestId: req._id, technicianId: r.techId });
+      return api('POST', '/bookings', { requestId: req._id, technicianId: r.techId, recommendation: r.shown });
     }).then(function (b) {
       SH.mark('c_book');
       u.jobId = b._id; u.tab = 'bookings';
@@ -399,7 +429,7 @@
     if (!j) { SH.go('home'); return; }
     // rebuild the request from the declined booking, so this works after a reload too
     var b = j.raw.request;
-    u.req = { cat: b.category, descr: b.description, ai: null, cands: null, sort: 'best', slot: 0, techId: null, err: '', requestId: b._id, at: b.slot };
+    u.req = { cat: b.category, descr: b.description, ai: null, cands: null, sort: 'best', urgency: b.urgency, budget: b.budget || 0, slot: 0, techId: null, err: '', requestId: b._id, at: b.slot };
     u.jobId = null;
     return loadMatches().then(function () { SH.go('match'); });
   };
@@ -407,7 +437,7 @@
   A.goResched = function () { U().newSlot = null; SH.go('resched'); };
   A.setNewSlot = function (i) { U().newSlot = Number(i); };
   A.saveResched = function () {
-    var u = U(), j = job(), s = D.slotsFor(new Date())[u.newSlot];
+    var u = U(), j = job(), s = D.slotsFor(new Date(), j && j.raw.technician.availableInDays)[u.newSlot];
     if (!j || !s) return;
     return J.reschedule(j, s.at).then(function () { SH.go('track'); SH.flash('ok', 'Moved to ' + s.label + '. ' + j.tech.first + ' has been told.'); });
   };

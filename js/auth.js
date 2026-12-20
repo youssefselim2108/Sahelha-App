@@ -53,6 +53,7 @@
       h += '<div class="field"><span class="lbl">Your trade</span><div class="chips">' + D.TRADES.map(function (t) {
         return SH.chip(t.label, 'setTrade', t.id, f.trade === t.id);
       }).join('') + '</div></div>' +
+      SH.input('fSkills', 'What are you best at? (separate with commas)', 'f.skills', f.skills, { max: 300, ph: 'AC leak repair, gas refill' }) +
       stepper('Years of experience', 'years', function (v) { return v + (v === 1 ? ' year' : ' years'); }, 1) +
       stepper('Diagnostic fee per visit', 'fee', SH.egp, 10) +
       '<div class="field"><span class="lbl">Areas you cover (the first is your base)</span>' + areaChips(true) + '</div>';
@@ -121,8 +122,10 @@
     if (r === 'customer') body.area = f.area;
     else {
       if (!f.areas.length) { U.err = 'Choose at least one area you cover.'; return; }
+      var skills = f.skills.split(/[,،]/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (!skills.length) { U.err = 'Add at least one skill, so customers with that problem find you.'; return; }
       var base = D.AREA_POINTS[f.areas[0]];
-      body.technician = { trades: [f.trade], years: f.years, areas: f.areas.slice(), lat: base.lat, lng: base.lng, radiusKm: 15, diagnosticFee: f.fee };
+      body.technician = { trades: [f.trade], skills: skills.slice(0, 20), years: f.years, areas: f.areas.slice(), lat: base.lat, lng: base.lng, radiusKm: 20, diagnosticFee: f.fee };
     }
     return SH.api('POST', '/auth/register', body, r).then(function (res) {
       SH.mark(r === 'customer' ? 'c_auth' : 'p_auth');

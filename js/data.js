@@ -27,10 +27,10 @@
     return { label: word + ', ' + SH.fmtTime(at), sub: SH.fmtDay(at), at: at };
   };
 
-  /* Six appointment slots over the next three days, always in the future */
-  D.slotsFor = function (now) {
+  /* Six appointment slots over three days, always in the future, starting on the first day the technician can come */
+  D.slotsFor = function (now, firstDay) {
     var out = [];
-    for (var d = 0; d < 3 && out.length < 6; d++) {
+    for (var d = firstDay || 0; d < (firstDay || 0) + 3 && out.length < 6; d++) {
       [10, 14, 18].forEach(function (h) {
         var at = SH.addDays(now, d); at.setHours(h, 0, 0, 0);
         if (at - now > 2 * 3600e3 && out.length < 6) out.push(D.slotInfo(at));
@@ -64,6 +64,9 @@
     'Sheikh Zayed': { lat: 30.0394, lng: 30.9447 }, 'Heliopolis': { lat: 30.0911, lng: 31.3227 }, 'Dokki': { lat: 30.0385, lng: 31.2123 }
   };
   D.AREAS = Object.keys(D.AREA_POINTS);
+
+  D.BUDGETS = [0, 150, 200, 300, 400]; // EGP for the diagnostic fee; 0 = no limit
+  D.availability = function (days) { return days === 0 ? 'Available today' : days === 1 ? 'Available tomorrow' : 'Available in ' + days + ' days'; };
 
   /* Quick descriptions per category, to save typing */
   D.PROBLEMS = {
