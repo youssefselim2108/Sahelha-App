@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Live demo of the 40% milestone. Start the API first (npm start), optionally the classifier, then: ./demo.sh
+# Demo of the API with curl. Start the API first (npm start), optionally the AI service (see README), then: ./demo.sh
 set -euo pipefail
 API=${API:-http://localhost:4000/api}
 j() { python3 -c "import sys,json;d=json.load(sys.stdin);print($1)"; }
@@ -19,7 +19,11 @@ SLOT=$(python3 -c "import datetime;print((datetime.datetime.now(datetime.timezon
 REQ=$(post POST /requests "$CUST" "{\"category\":\"ac\",\"description\":\"AC leaking water\",\"lat\":29.9602,\"lng\":31.2569,\"slot\":\"$SLOT\"}" | j "d['_id']")
 echo "request $REQ"
 
-step "4. Ranked technicians (D07)"
+step "4a. AI recommendation: urgent, 300 EGP (fixed weights if the AI service is off)"
+post POST /matches/recommend "$CUST" '{"text":"AC leaking water","category":"ac","lat":29.9602,"lng":31.2569,"urgency":"urgent","budget":300}' |
+  j "d['method'] + '\n' + '\n'.join(f\"{c['matchScore']:>3}  {c['name']:<16} {'; '.join(c.get('reasons') or [])}\" for c in d['candidates'])"
+
+step "4b. All eligible technicians, fixed weights (D07)"
 MATCH=$(curl -s "$API/matches?category=ac&lat=29.9602&lng=31.2569")
 echo "$MATCH" | j "'\n'.join(f\"{c['matchScore']:>3}  {c['name']:<16} reliability {c['reliability'] or 'New'}  {c['distanceKm']} km  {c['diagnosticFee']} EGP\" for c in d['candidates'])"
 AHMED=$(echo "$MATCH" | j "[c['id'] for c in d['candidates'] if c['name']=='Ahmed Salah'][0]")

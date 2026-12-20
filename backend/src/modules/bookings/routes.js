@@ -7,7 +7,7 @@ const S = require('./service');
 const body = (req) => req.body || {};
 
 router.post('/', guard('customer'), wrap(async (req, res) => {
-  res.status(201).json(await S.book(body(req).requestId, body(req).technicianId, req.user));
+  res.status(201).json(await S.book(body(req).requestId, body(req).technicianId, req.user, body(req).recommendation));
 }));
 
 // Customer sees their bookings; technician sees the ones sent to them

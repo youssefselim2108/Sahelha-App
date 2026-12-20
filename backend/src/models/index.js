@@ -19,6 +19,7 @@ const Technician = model('Technician', new Schema({
   user: { type: Types.ObjectId, ref: 'User', unique: true, sparse: true },
   name: { type: String, required: true, trim: true },
   trades: { type: [{ type: String, enum: CATEGORIES }], validate: (v) => v.length > 0 },
+  skills: { type: [{ type: String, trim: true, maxlength: 80 }], validate: (v) => v.length <= 20 }, // compared with the request text
   years: { type: Number, min: 0, default: 0 },
   base: point, // service area centre
   areas: [{ type: String, trim: true, maxlength: 40 }], // area names shown on the profile
@@ -30,6 +31,7 @@ const Technician = model('Technician', new Schema({
   hasDocuments: { type: Boolean, default: false },
   rejected: { type: Boolean, default: false }, // the admin turned the application down
   online: { type: Boolean, default: true },
+  availableInDays: { type: Number, min: 0, max: 30, default: 0 }, // 0 = can come today
   // The five reliability inputs are counted from these (FR-REL-01)
   stats: {
     acceptedJobs: { type: Number, default: 0 },
@@ -49,7 +51,9 @@ const Request = model('Request', new Schema({
   description: { type: String, required: true, trim: true, maxlength: 1000 },
   location: point,
   slot: { type: Date, required: true },
-  ai: { category: String, confidence: Number }, // FR-AI: what the classifier suggested, kept for evaluation
+  budget: { type: Number, min: 1 }, // EGP, for the diagnostic fee
+  urgency: { type: String, enum: ['standard', 'urgent'], default: 'standard' },
+  ai: { category: String }, // FR-AI: what the classifier suggested, kept for evaluation
 }, { timestamps: true }));
 
 // FR-BOK / FR-QUO: one booking per technician asked; a decline frees the request for another
@@ -68,6 +72,8 @@ const Booking = model('Booking', new Schema({
   // FR-HIS: before and after photos, kept out of list queries because they are large
   photos: { before: { type: String, select: false }, after: { type: String, select: false } },
   hasPhoto: { before: { type: Boolean, default: false }, after: { type: Boolean, default: false } },
+  // what the customer was shown when they booked; with the review, this is data for a learned ranking later
+  recommendation: { position: { type: Number, min: 1, max: 10 }, score: { type: Number, min: 0, max: 100 }, context: { type: String, maxlength: 20 }, method: { type: String, maxlength: 20 } },
   paid: { at: Date, invoiceNo: String }, // cash after the job (C4); the invoice number is set when paid
   completedAt: Date,
 }, { timestamps: true }));

@@ -2,7 +2,7 @@
 // reviews (FR-REV) and chat (FR-MSG). Every change tells the other side through notify() (FR-NOT).
 const { Booking, Request, Technician, StatusEvent, Review, Message } = require('../../models');
 const { HttpError } = require('../../errors');
-const { findCandidates, reliabilityScore } = require('../matching/service');
+const { daysUntil, findCandidates, reliabilityScore } = require('../matching/service');
 const { notify } = require('../notifications/service');
 
 const ACTIVE = ['Confirmed', 'Assigned', 'OnTheWay', 'Arrived', 'ServiceStarted'];
@@ -35,7 +35,7 @@ const when = (d) => new Date(d).toLocaleString('en-GB', { timeZone: 'Africa/Cair
 
 // A booking belongs to its customer and its technician; nobody else may see or touch it
 async function load(id, user, extra = '') {
-  const b = await Booking.findById(id).select(extra).populate('technician', 'user name diagnosticFee')
+  const b = await Booking.findById(id).select(extra).populate('technician', 'user name diagnosticFee availableInDays')
     .populate('customer', 'name').populate('request');
   if (!b) throw new HttpError(404, 'Booking not found');
   const mine = user.role === 'customer' ? String(b.customer._id) === user.id : String(b.technician.user) === user.id;
@@ -47,7 +47,7 @@ async function load(id, user, extra = '') {
 async function list(filter) {
   const rows = await Booking.find(filter).sort({ createdAt: -1 }).limit(100)
     .populate('request').populate('customer', 'name area')
-    .populate('technician', 'name diagnosticFee years areas stats').lean();
+    .populate('technician', 'name diagnosticFee availableInDays years areas stats').lean();
   const reviews = await Review.find({ booking: { $in: rows.map((b) => b._id) } }).lean();
   const byBooking = Object.fromEntries(reviews.map((r) => [String(r.booking), r]));
   return rows.map((b) => {
@@ -72,15 +72,17 @@ async function clashes(technicianId, slot, exceptBooking) {
 }
 
 // FR-BOK-01: book one of the technicians matching returned for this request
-async function book(requestId, technicianId, user) {
+async function book(requestId, technicianId, user, recommendation) {
   const r = await Request.findOne({ _id: requestId, customer: user.id });
   if (!r) throw new HttpError(404, 'Request not found');
   if (await Booking.exists({ request: r._id, status: { $in: ACTIVE } })) throw new HttpError(409, 'This request is already booked');
   if (await Booking.exists({ request: r._id, technician: technicianId, status: 'Declined' })) throw new HttpError(409, 'This technician already declined this request');
-  const ok = (await findCandidates(r.category, r.location)).some((c) => String(c.id) === String(technicianId));
+  const ok = (await findCandidates(r.category, r.location, 'best', daysUntil(r.slot), Infinity)).some((c) => String(c.id) === String(technicianId));
   if (!ok) throw new HttpError(409, 'This technician is not available for this request');
   if (await clashes(technicianId, r.slot)) throw new HttpError(409, 'This technician is already booked at that time');
-  const b = await Booking.create({ request: r._id, customer: user.id, technician: technicianId });
+  const b = new Booking({ request: r._id, customer: user.id, technician: technicianId, recommendation });
+  await b.validate().catch((e) => { throw new HttpError(400, e.message); });
+  await b.save();
   await StatusEvent.create({ booking: b._id, to: 'Confirmed', by: user.id });
   const tech = await Technician.findById(technicianId, 'user');
   if (tech.user) await notify(tech.user, 'New job request. Accept or decline it', b._id);
@@ -117,6 +119,7 @@ async function reschedule(id, slot, user) {
   if (!['Confirmed', 'Assigned'].includes(b.status)) throw new HttpError(409, 'The time can only change before the technician sets off');
   const at = new Date(slot);
   if (!(at > new Date())) throw new HttpError(400, 'slot must be a future date');
+  if (daysUntil(at) < b.technician.availableInDays) throw new HttpError(409, 'The technician is not available that early');
   if (await clashes(b.technician._id, at, b._id)) throw new HttpError(409, 'The technician is already booked at that time');
   await Request.updateOne({ _id: b.request._id }, { slot: at });
   b.request.slot = at;

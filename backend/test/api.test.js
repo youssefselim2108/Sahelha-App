@@ -21,7 +21,7 @@ afterAll(async () => {
 
 test('FR-MAT-01/02: only the right trade, best match first', async () => {
   const { candidates } = (await matches({ category: 'ac' }).expect(200)).body;
-  expect(candidates.map((c) => c.name).sort()).toEqual(['Ahmed Salah', 'Karim Adel', 'Mostafa Hassan', 'Youssef Nabil']);
+  expect(candidates.map((c) => c.name).sort()).toEqual(['Ahmed Salah', 'Karim Adel', 'Mostafa Hassan', 'Tamer Lotfy', 'Youssef Nabil']); // Ramy Nasser is not verified
   const scores = candidates.map((c) => c.matchScore);
   expect(scores).toEqual([...scores].sort((a, b) => b - a));
   expect(candidates.find((c) => c.name === 'Youssef Nabil').reliability).toBeNull(); // 3 jobs → "New"
@@ -35,7 +35,7 @@ test('FR-MAT-05: sort by nearest or cheapest', async () => {
 });
 
 test('FR-VER-05 / FR-MAT-07: unverified technicians are hidden; empty list says so', async () => {
-  await Technician.updateOne({ name: 'Hany Fawzy' }, { verified: false });
+  await Technician.updateMany({ trades: 'plumbing' }, { verified: false });
   const r = (await matches({ category: 'plumbing' }).expect(200)).body;
   expect(r.candidates).toEqual([]);
   expect(r.message).toMatch(/No technician/);

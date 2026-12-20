@@ -8,7 +8,7 @@ const { reliabilityScore, reliabilityInputs } = require('../matching/service');
 function profile(t) {
   const s = t.stats;
   return {
-    id: t._id, name: t.name, trades: t.trades, years: t.years, areas: t.areas || [], diagnosticFee: t.diagnosticFee,
+    id: t._id, name: t.name, trades: t.trades, skills: t.skills || [], availableInDays: t.availableInDays, years: t.years, areas: t.areas || [], diagnosticFee: t.diagnosticFee,
     radiusKm: t.radiusKm, verified: t.verified, rejected: t.rejected, hasDocuments: t.hasDocuments, online: t.online, completedJobs: s.completedJobs,
     avgRating: s.ratingCount ? Math.round((s.ratingSum / s.ratingCount) * 10) / 10 : null, ratingCount: s.ratingCount,
     reliability: reliabilityScore(s), reliabilityInputs: reliabilityInputs(s),

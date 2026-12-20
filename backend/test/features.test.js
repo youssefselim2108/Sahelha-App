@@ -136,6 +136,6 @@ test('technician can go offline and drops out of matching; admin sees every book
   expect(names).not.toContain('Ahmed Salah');
   await api('patch', '/api/technicians/me', ahmed).send({ online: true }).expect(200);
   expect((await api('get', '/api/admin/bookings', admin).expect(200)).body).toHaveLength(3);
-  expect((await api('get', '/api/admin/stats', admin).expect(200)).body).toMatchObject({ technicians: 6, pending: 0 });
+  expect((await api('get', '/api/admin/stats', admin).expect(200)).body).toMatchObject({ technicians: 23, pending: 1 });
   await api('get', '/api/admin/bookings', cust).expect(403);
 });

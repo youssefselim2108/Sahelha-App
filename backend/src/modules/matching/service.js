@@ -1,6 +1,7 @@
 // Reliability score (FR-REL) and match score (FR-MAT).
 const { Technician } = require('../../models');
 const C = require('../../config');
+const askAi = require('../../ai');
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
@@ -50,30 +51,74 @@ const SORTS = {
   rating: (a, b) => (b.avgRating ?? 0) - (a.avgRating ?? 0),
 };
 
-// FR-MAT-01: verified, online, right trade and covering the location; best match first, at most 10
-async function findCandidates(category, location, sort = 'best') {
-  const pool = await Technician.find({ verified: true, online: true, trades: category }).lean();
-  const near = pool
-    .map((t) => ({ ...t, distanceKm: distanceKm(location, t.base), reliability: reliabilityScore(t.stats) }))
-    .filter((t) => t.distanceKm <= t.radiusKm);
-  const fees = { min: Math.min(...near.map((t) => t.diagnosticFee)), max: Math.max(...near.map((t) => t.diagnosticFee)) };
-
-  return near
-    .map((t) => ({
-      id: t._id,
-      name: t.name,
-      trades: t.trades,
-      years: t.years,
-      diagnosticFee: t.diagnosticFee,
-      completedJobs: t.stats.completedJobs,
-      avgRating: t.stats.ratingCount ? Math.round((t.stats.ratingSum / t.stats.ratingCount) * 10) / 10 : null,
-      reliability: t.reliability, // null → "New"
-      reliabilityInputs: reliabilityInputs(t.stats),
-      distanceKm: Math.round(t.distanceKm * 10) / 10,
-      matchScore: matchScore(t, fees),
-    }))
-    .sort(SORTS[sort] || SORTS.best)
-    .slice(0, C.MAX_CANDIDATES);
+// Whole days from today to `slot`, counted on the Cairo calendar
+function daysUntil(slot) {
+  const day = (d) => Date.parse(new Date(d).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }));
+  return Math.round((day(slot) - day(Date.now())) / 864e5);
 }
 
-module.exports = { reliabilityInputs, reliabilityScore, distanceKm, matchScore, findCandidates };
+// FR-MAT-01: verified, online, right trade, covering the location and free within `days`. Ranking never overrides this.
+async function eligible(category, location, days) {
+  const pool = await Technician.find({ verified: true, online: true, trades: category, availableInDays: { $lte: days } }).lean();
+  return pool
+    .map((t) => ({ ...t, distanceKm: distanceKm(location, t.base), reliability: reliabilityScore(t.stats) }))
+    .filter((t) => t.distanceKm <= t.radiusKm);
+}
+
+function withScores(near) {
+  const fees = { min: Math.min(...near.map((t) => t.diagnosticFee)), max: Math.max(...near.map((t) => t.diagnosticFee)) };
+  return near.map((t) => ({
+    id: t._id,
+    name: t.name,
+    trades: t.trades,
+    skills: t.skills,
+    years: t.years,
+    diagnosticFee: t.diagnosticFee,
+    availableInDays: t.availableInDays,
+    completedJobs: t.stats.completedJobs,
+    avgRating: t.stats.ratingCount ? Math.round((t.stats.ratingSum / t.stats.ratingCount) * 10) / 10 : null,
+    reliability: t.reliability, // null → "New"
+    reliabilityInputs: reliabilityInputs(t.stats),
+    distanceKm: Math.round(t.distanceKm * 10) / 10,
+    matchScore: matchScore(t, fees),
+  }));
+}
+
+// Everyone who qualifies, best match first, at most 10
+async function findCandidates(category, location, sort = 'best', days = 7, limit = C.MAX_CANDIDATES) {
+  return withScores(await eligible(category, location, days)).sort(SORTS[sort] || SORTS.best).slice(0, limit);
+}
+
+// The top three for this customer's problem, budget and urgency, each with reasons.
+// If the AI service does not answer, the fixed weights above still give a ranking.
+async function recommend({ category, location, text, budget, urgency, exclude = [] }) {
+  const near = (await eligible(category, location, urgency === 'urgent' ? 0 : 7)).filter((t) => !exclude.includes(String(t._id)));
+  const all = withScores(near).sort(SORTS.best);
+  if (!all.length) return { candidates: [], context: null, method: null };
+
+  const radius = Object.fromEntries(near.map((t) => [t._id, t.radiusKm]));
+  const ai = await askAi('/rank', {
+    text, category, urgency, budget, top: C.TOP_RECOMMENDATIONS,
+    candidates: all.map((c) => ({
+      id: String(c.id), trades: c.trades, skills: c.skills, fee: c.diagnosticFee, distance_km: c.distanceKm, radius_km: radius[c.id] + 0.1,
+      available_in_days: c.availableInDays, verified: true, rating: c.avgRating, experience: c.years, reliability: c.reliability,
+    })),
+  });
+  if (ai) {
+    const byId = Object.fromEntries(all.map((c) => [String(c.id), c]));
+    return {
+      context: ai.context, method: ai.method,
+      candidates: ai.results.map((r) => ({ ...byId[r.id], matchScore: Math.round(r.score), reasons: r.reasons, warnings: r.warnings, contributions: r.contributions })),
+    };
+  }
+  return {
+    context: 'standard', method: 'fixed',
+    candidates: all.slice(0, C.TOP_RECOMMENDATIONS).map((c) => ({
+      ...c,
+      reasons: [`${c.distanceKm} km from you`, c.availableInDays === 0 && 'Available today', budget && c.diagnosticFee <= budget && 'Fee is within your budget'].filter(Boolean),
+      warnings: budget && c.diagnosticFee > budget ? [`Fee ${c.diagnosticFee} EGP is above your ${budget} EGP budget`] : [],
+    })),
+  };
+}
+
+module.exports = { reliabilityInputs, reliabilityScore, distanceKm, matchScore, daysUntil, findCandidates, recommend };
