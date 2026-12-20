@@ -197,7 +197,7 @@ button { font-family: inherit; }
 .wshell { flex: 1; min-height: 0; display: grid; grid-template-columns: 230px minmax(0, 1fr); }
 .wside { display: flex; flex-direction: column; gap: 18px; padding: 20px 14px; background: var(--navy, #13213A); color: #DCE3EE; }
 .wbrand { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
-.wbrand .logo { font-size: 15px; }
+.wbrand .logo { font-size: 11px; }
 .wbrand b { display: block; color: #fff; font: 700 16px var(--display); }
 .wbrand small { color: #9AA8BD; font-size: 12px; }
 .wside nav { display: flex; flex-direction: column; gap: 4px; }
